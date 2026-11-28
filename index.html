@@ -1602,7 +1602,9 @@ function afterAction(wait){
 }
 function checkRecord(){
   if(S.mode!=='classic')return;
-  if(S.score>S.best){S.best=S.score;if(S.best>localBest())store.set('blockers-best',S.best);
+  if(S.score>S.best){S.best=S.score;if(S.best>localBest()){store.set('blockers-best',S.best);
+      // moves and play time of the record, so it can still reach the leaderboard later (syncBest)
+      store.set('gq-best-meta',JSON.stringify({s:S.best,m:Math.max(1,S.moves||0),ms:Math.max(1,Date.now()-(S.started||Date.now()))}));}
     if(!S.recordHit&&S.bestStart>0){S.recordHit=true;setTimeout(()=>{pop(tx('NIEUW RECORD!'),W/2,PAD+BOARD*.6,'callout');confetti(90);sfx.cheer(3);},500);}}
 }
 function finale(cb){
@@ -2533,16 +2535,32 @@ async function getRecovery(){
 const localWeekBest=()=>Number(store.get('blockers-wk-'+weekKey())||0);
 function saveScore(score){
   if(score>localWeekBest())store.set('blockers-wk-'+weekKey(),score);
-  if(!online())return;
+  // Also without a username: the server keeps the score aside and adds it to the
+  // leaderboard as soon as the player picks a name (migration gq14).
+  if(!NET.db)return;
   const moves=Math.max(1,S.moves||0),ms=Math.max(1,Date.now()-(S.started||Date.now()));
   write(()=>API.call('gq_submit_score',{p_score:score,p_moves:moves,p_duration_ms:ms}).then(r=>{
     if(r&&r.profile){setProfile(r.profile);renderMenu();}}));
 }
-// Campaign stars earned on this device that the server does not know yet.
+// Campaign stars and the record earned on this device that the server does not know yet.
 function syncLocal(){
   if(!online())return;
   const srv=NET.player.camp||{};
   Object.entries(CAMP.s).forEach(([n,s])=>{if(s>0&&s>(srv[n]||0))pushCamp(Number(n));});
+  syncBest();
+}
+// A record kept only on this phone (played with an older version before choosing a name, or
+// without a connection) still reaches the leaderboard. Moves and play time come from the
+// record itself; an older record has none, so the smallest values the server accepts are used.
+let bestSyncing=false;
+function syncBest(){
+  const b=localBest();
+  if(bestSyncing||!online()||!(b>(NET.player.best||0)))return;
+  let m=null;try{m=JSON.parse(store.get('gq-best-meta')||'null');}catch(e){}
+  if(!m||m.s!==b){const mv=Math.max(1,Math.ceil((b-50000)/60000));m={m:mv,ms:mv*250};}
+  bestSyncing=true;
+  write(()=>API.call('import_best',{p_score:b,p_moves:m.m,p_duration_ms:m.ms},false,'gridquake').then(r=>{
+    if(r&&r.profile){setProfile(r.profile);renderMenu();}}).finally(()=>{bestSyncing=false;}));
 }
 function pushCamp(n){
   if(typeof online!=='function'||!online()||!n||!(CAMP.s[n]>0))return;
@@ -3080,7 +3098,7 @@ applyStatic();
 // Test hook for automated tests: only in a desktop browser on this computer with ?test=1, never in the app.
 if(!inApp()&&['localhost','127.0.0.1'].includes(location.hostname)&&/[?&]test=1\b/.test(location.search))
   window.GQ={get S(){return S;},set S(v){S=v;},WAL,CAMP,NET,ITEMS,N,COLORS,fitsAny,place,hammer,rotatePiece,toolTap,rerollLeft,endGame,loseLevel,winLevel,finishLevel,
-    startLevel,startRocket,levelIntro,playDuel,startClassic,newGame,shopCard,wheelCard,show,renderTools,renderCamp,makeLevel,levelWon,goalLeft,newBlocks,applyMove,API,nickOk,fx,THEMES,get themeId(){return themeId;},get PAL(){return PAL;},placeRocket,syncWallet,applyWallet,earnLevel,earnClassic,useItem,coinVideo,claimAd,renderCoins,resolveG,setLang,
+    startLevel,startRocket,levelIntro,playDuel,startClassic,newGame,shopCard,wheelCard,show,renderTools,renderCamp,makeLevel,levelWon,goalLeft,newBlocks,applyMove,API,nickOk,fx,THEMES,get themeId(){return themeId;},get PAL(){return PAL;},placeRocket,syncWallet,applyWallet,syncBest,earnLevel,earnClassic,useItem,coinVideo,claimAd,renderCoins,resolveG,setLang,
     get screen(){return screen;},get ov(){return !ov.hidden;},get pops(){return pops.map(p=>p.t);}};
 renderMenu();requestAnimationFrame(frame);
 onboarding();

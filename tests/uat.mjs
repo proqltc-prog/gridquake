@@ -552,6 +552,28 @@ async function runAll(){
     G().levelIntro(21);await wait(50);const ob21=!!document.querySelector('#ovcard .obbox');close();
     return {pass:marked.join()==='9,14'&&!t12.includes('Tip:')&&!ob12&&ob21,detail:'⏱ op '+marked.join(',')};
   });
+  await t('U41','UAT','Klassiek zonder gebruikersnaam: de eindscore gaat toch naar de server (voor later in het klassement)',async()=>{
+    const N=G().NET,keep={db:N.db,player:N.player},call=G().API.call,seen=[];
+    try{N.db=N.db||{};N.player=null;G().API.call=async(fn,args,r,schema)=>{seen.push({fn,args,schema});return fn==='gq_submit_score'?{status:'stored'}:{status:'ok',gain:0,wallet:fj()};};
+      close();G().startClassic();await wait(300);const S=G().S;S.score=12340;S.shown=12340;S.moves=25;S.started=Date.now()-90000;
+      gameOverBoard(S);G().endGame();await wait(1500);const sub=seen.find(x=>x.fn==='gq_submit_score');
+      return {pass:!!sub&&sub.args.p_score===12340&&sub.args.p_moves===25&&sub.args.p_duration_ms>=90000&&!sub.schema,detail:sub?JSON.stringify(sub.args):'niet verstuurd'};}
+    finally{G().API.call=call;N.db=keep.db;N.player=keep.player;close();G().show('menu');}
+  });
+  await t('U42','UAT','Record dat alleen op de gsm staat gaat na de naamkeuze naar het klassement (met of zonder zetten en tijd)',async()=>{
+    const N=G().NET,keep={db:N.db,player:N.player},call=G().API.call,seen=[];
+    try{N.db=N.db||{};N.player={nick:'Tester',best:1000,camp:{},friends:[]};
+      G().API.call=async(fn,args,r,schema)=>{seen.push({fn,args,schema});return {status:'ok',profile:{nickname:'Tester',best:args.p_score,camp:{},medals:{}}};};
+      localStorage.setItem('blockers-best','56780');localStorage.setItem('gq-best-meta',JSON.stringify({s:56780,m:40,ms:200000}));
+      G().syncBest();await wait(300);const a=seen.filter(x=>x.fn==='import_best');
+      const withMeta=a.length===1&&a[0].schema==='gridquake'&&a[0].args.p_score===56780&&a[0].args.p_moves===40&&a[0].args.p_duration_ms===200000&&N.player.best===56780;
+      G().syncBest();await wait(200);const once=seen.filter(x=>x.fn==='import_best').length===1;
+      localStorage.setItem('blockers-best','170000');localStorage.removeItem('gq-best-meta');
+      G().syncBest();await wait(300);const b=seen.filter(x=>x.fn==='import_best')[1];
+      const est=!!b&&b.args.p_score===170000&&b.args.p_moves===2&&b.args.p_duration_ms===500;
+      return {pass:withMeta&&once&&est,detail:seen.map(x=>x.fn+':'+JSON.stringify(x.args)).join(' ')};}
+    finally{G().API.call=call;N.db=keep.db;N.player=keep.player;localStorage.removeItem('gq-best-meta');close();G().show('menu');}
+  });
   await pickTheme(0);
   localStorage.removeItem('blockers-wallet');
   G().API.call=realCall;

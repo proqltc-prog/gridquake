@@ -14,3 +14,6 @@ sleutels/
 
 # local deliveries (APK/AAB), never in git
 versies/
+google-services.json
+*service-account*.json
+*firebase-adminsdk*.json

@@ -2,7 +2,7 @@
 -- Run in the Supabase SQL editor (project seed-and-destroy). Everything runs in one block that ends with
 -- an error on purpose: the error message holds the result and the whole block is rolled back, so the
 -- temporary test account and its data never stay in the database.
--- Expected: "SERVERTEST ok=37 fout=0", "NAAMTEST ok=30 fout=0", "LIMIETTEST ok=16 fout=0", "DUELTEST ok=12 fout=0" and "SCORETEST ok=13 fout=0".
+-- Expected: "SERVERTEST ok=37 fout=0", "NAAMTEST ok=30 fout=0", "LIMIETTEST ok=16 fout=0", "DUELTEST ok=12 fout=0", "SCORETEST ok=13 fout=0", "DUEL60TEST ok=17 fout=0" and "PUSHTEST ok=6 fout=0".
 -- Note: the setting unverified_ads of gq09 became unverified_until in gq11 (an end date); SERVERTEST sets it for its own run.
 
 do $$
@@ -176,4 +176,120 @@ begin
   r := public.gq_submit_score(3000, 20, 60000); if r->>'status'='accepted' and (r->'profile'->>'best')::int=9000 then ok:=ok+1; else bad:=bad+1; o:=o||' C12'; end if;
   begin r := public.gq_leaderboard('week', 10); bad:=bad+1; o:=o||' C13'; exception when sqlstate '22023' then ok:=ok+1; end;
   raise exception 'SCORETEST ok=% fout=% %', ok, bad, o;
+end $$;
+
+-- One-minute duels (gq16): hidden scores, random pairing with the same blocks, one open friend challenge,
+-- cancel and expiry without a winner, scoreboard and history, push tokens.
+-- Expected: "DUEL60TEST ok=17 fout=0".
+do $$
+declare a uuid := gen_random_uuid(); b uuid := gen_random_uuid(); c uuid := gen_random_uuid();
+  r jsonb; x jsonb; o text := ''; ok int := 0; bad int := 0; d1 uuid; d2 uuid; d3 uuid; s1 int;
+  ja jsonb := json_build_object('sub', a, 'role','authenticated'); jb jsonb := json_build_object('sub', b, 'role','authenticated');
+  jc jsonb := json_build_object('sub', c, 'role','authenticated');
+begin
+  insert into auth.users(id, instance_id, aud, role, is_anonymous, created_at, updated_at) values
+    (a,'00000000-0000-0000-0000-000000000000','authenticated','authenticated',true,now(),now()),
+    (b,'00000000-0000-0000-0000-000000000000','authenticated','authenticated',true,now(),now()),
+    (c,'00000000-0000-0000-0000-000000000000','authenticated','authenticated',true,now(),now());
+  perform set_config('request.jwt.claims', jb::text, true); perform public.gq_register('Dub' || substr(md5(random()::text),1,8), 'nl');
+  perform set_config('request.jwt.claims', jc::text, true); perform public.gq_register('Duc' || substr(md5(random()::text),1,8), 'nl');
+  perform set_config('request.jwt.claims', ja::text, true); perform public.gq_register('Dua' || substr(md5(random()::text),1,8), 'nl');
+  insert into gridquake.friendships (player_id, friend_id) values (a, b), (b, a);
+  -- other open random duels must not get in the way of this test
+  update gridquake.duels set created_at = created_at - interval '2 days' where status = 'open' and kind = 't60';
+
+  r := gridquake.duel60_random(); d1 := (r->>'id')::uuid; s1 := (r->>'seed')::int;
+  if r->>'state'='play' and r->>'kind'='t60' and r->>'opponent_id' is null then ok:=ok+1; else bad:=bad+1; o:=o||' E1'; end if;
+  r := gridquake.duel60_submit(d1, 5000, array[0,100,5000]);
+  if r->>'status'='accepted' and r->'duel'->>'state'='waiting' and r->'duel'->>'their_score' is null then ok:=ok+1; else bad:=bad+1; o:=o||' E2'; end if;
+
+  perform set_config('request.jwt.claims', jb::text, true);
+  r := gridquake.duel60_random();
+  if (r->>'id')::uuid = d1 and (r->>'seed')::int = s1 and r->>'state'='play' then ok:=ok+1; else bad:=bad+1; o:=o||' E3'; end if;
+  x := gridquake.duel60_mine();
+  if exists (select 1 from jsonb_array_elements(x->'active') e where (e->>'id')::uuid = d1 and e->>'their_score' is null and e->>'my_score' is null)
+    then ok:=ok+1; else bad:=bad+1; o:=o||' E4'; end if;
+  r := gridquake.duel60_submit(d1, 7000, array[0,7000]);
+  if r->'duel'->>'state'='done' and (r->'duel'->>'their_score')::int=5000 then ok:=ok+1; else bad:=bad+1; o:=o||' E5'; end if;
+
+  perform set_config('request.jwt.claims', ja::text, true);
+  x := gridquake.duel60_mine();
+  if (x->'stats'->>'played')::int=1 and (x->'stats'->>'lost')::int=1 and (x->'history'->0->>'their_score')::int=7000
+    then ok:=ok+1; else bad:=bad+1; o:=o||' E6'; end if;
+
+  r := gridquake.duel60_challenge(b); d2 := (r->'duel'->>'id')::uuid;
+  if r->>'status'='ok' and r->'duel'->>'state'='play' then ok:=ok+1; else bad:=bad+1; o:=o||' E7'; end if;
+  perform set_config('request.jwt.claims', jb::text, true);
+  r := gridquake.duel60_challenge(a);
+  if r->>'status'='pending' and (r->'duel'->>'id')::uuid = d2 then ok:=ok+1; else bad:=bad+1; o:=o||' E8'; end if;
+
+  perform set_config('request.jwt.claims', ja::text, true);
+  perform gridquake.duel60_submit(d2, 9000, array[0,9000]);
+  perform set_config('request.jwt.claims', jb::text, true);
+  r := gridquake.duel60_cancel(d2);
+  if r->>'status'='ok' and r->'duel'->>'state'='cancelled' and r->'duel'->>'their_score' is null then ok:=ok+1; else bad:=bad+1; o:=o||' E9'; end if;
+  r := gridquake.duel60_submit(d2, 9999, array[0,9999]);
+  if r->>'status'='closed' then ok:=ok+1; else bad:=bad+1; o:=o||' E10'; end if;
+
+  perform set_config('request.jwt.claims', ja::text, true);
+  x := gridquake.duel60_mine();
+  if (x->'stats'->>'played')::int=1 and exists (select 1 from jsonb_array_elements(x->'history') e where (e->>'id')::uuid = d2 and e->>'state'='cancelled')
+    then ok:=ok+1; else bad:=bad+1; o:=o||' E11'; end if;
+  r := gridquake.duel60_challenge(b); d3 := (r->'duel'->>'id')::uuid;
+  if r->>'status'='ok' and d3 <> d2 then ok:=ok+1; else bad:=bad+1; o:=o||' E12'; end if;
+  update gridquake.duels set created_at = now() - interval '25 hours' where id = d3;
+  perform set_config('request.jwt.claims', jb::text, true);
+  r := gridquake.duel60_submit(d3, 100, array[0,100]);
+  if r->>'status'='closed' and r->'duel'->>'state'='expired' then ok:=ok+1; else bad:=bad+1; o:=o||' E13'; end if;
+
+  -- a random duel older than 23 hours, or one whose owner started 3+ minutes ago without a score, is not joined
+  perform set_config('request.jwt.claims', ja::text, true);
+  r := gridquake.duel60_random(); d1 := (r->>'id')::uuid;
+  update gridquake.duels set created_at = now() - interval '10 minutes' where id = d1;
+  perform set_config('request.jwt.claims', jc::text, true);
+  r := gridquake.duel60_random();
+  if (r->>'id')::uuid <> d1 and r->>'opponent_id' is null then ok:=ok+1; else bad:=bad+1; o:=o||' E14'; end if;
+  -- c cannot touch a duel of a and b
+  r := gridquake.duel60_cancel(d3);
+  if r->>'status'='unknown' then ok:=ok+1; else bad:=bad+1; o:=o||' E15'; end if;
+
+  r := gridquake.duel60_submit((r->>'id')::uuid, 100, array_fill(1, array[62]));
+  if r->>'status'='rejected' then ok:=ok+1; else bad:=bad+1; o:=o||' E16'; end if;
+  r := gridquake.push_register('kort');
+  x := gridquake.push_register(repeat('t', 40));
+  if r->>'status'='rejected' and x->>'status'='ok' and exists (select 1 from gridquake.push_tokens where token = repeat('t', 40) and player_id = c)
+    then ok:=ok+1; else bad:=bad+1; o:=o||' E17'; end if;
+  raise exception 'DUEL60TEST ok=% fout=% %', ok, bad, o;
+end $$;
+
+-- Push messages (gq17): a challenge goes once to the friend, the result once to the other player, in their language.
+-- Expected: "PUSHTEST ok=6 fout=0".
+do $$
+declare a uuid := gen_random_uuid(); b uuid := gen_random_uuid(); r jsonb; o text := ''; ok int := 0; bad int := 0; d uuid;
+  ja jsonb := json_build_object('sub', a, 'role','authenticated'); jb jsonb := json_build_object('sub', b, 'role','authenticated');
+begin
+  insert into auth.users(id, instance_id, aud, role, is_anonymous, created_at, updated_at) values
+    (a,'00000000-0000-0000-0000-000000000000','authenticated','authenticated',true,now(),now()),
+    (b,'00000000-0000-0000-0000-000000000000','authenticated','authenticated',true,now(),now());
+  perform set_config('request.jwt.claims', jb::text, true); perform public.gq_register('Pub' || substr(md5(random()::text),1,8), 'fr');
+  perform gridquake.push_register('token-b-' || repeat('x', 30));
+  perform set_config('request.jwt.claims', ja::text, true); perform public.gq_register('Pua' || substr(md5(random()::text),1,8), 'nl');
+  insert into gridquake.friendships (player_id, friend_id) values (a, b), (b, a);
+  d := (gridquake.duel60_challenge(b)->'duel'->>'id')::uuid;
+  r := gridquake.push_claim(d, a);
+  if jsonb_array_length(r)=1 and r->0->>'kind'='challenge' and (r->0->>'to')::uuid=b and r->0->>'lang'='fr' and r->0->'tokens'->>0 like 'token-b-%' then ok:=ok+1; else bad:=bad+1; o:=o||' P1 '||r::text; end if;
+  r := gridquake.push_claim(d, a);
+  if jsonb_array_length(r)=0 then ok:=ok+1; else bad:=bad+1; o:=o||' P2'; end if;
+  r := gridquake.push_claim(d, b);
+  if jsonb_array_length(r)=0 then ok:=ok+1; else bad:=bad+1; o:=o||' P3'; end if;
+  perform gridquake.duel60_submit(d, 800, array[0,800]);
+  perform set_config('request.jwt.claims', jb::text, true);
+  perform gridquake.duel60_submit(d, 1200, array[0,1200]);
+  r := gridquake.push_claim(d, b);
+  if jsonb_array_length(r)=1 and r->0->>'kind'='result' and (r->0->>'to')::uuid=a and (r->0->>'mine')::int=800 and (r->0->>'theirs')::int=1200 and r->0->>'lang'='nl' then ok:=ok+1; else bad:=bad+1; o:=o||' P4 '||r::text; end if;
+  r := gridquake.push_claim(d, a);
+  if jsonb_array_length(r)=0 then ok:=ok+1; else bad:=bad+1; o:=o||' P5'; end if;
+  perform gridquake.push_forget('token-b-' || repeat('x', 30));
+  if not exists (select 1 from gridquake.push_tokens where player_id = b) then ok:=ok+1; else bad:=bad+1; o:=o||' P6'; end if;
+  raise exception 'PUSHTEST ok=% fout=% %', ok, bad, o;
 end $$;

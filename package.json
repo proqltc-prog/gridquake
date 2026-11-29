@@ -1,6 +1,6 @@
 {
   "name": "gridquake",
-  "version": "0.7.3",
+  "version": "0.8.0",
   "private": true,
   "description": "Gridquake: Block Puzzle - smartphone game (Android app, built with Capacitor like Seed & Destroy)",
   "type": "module",
@@ -16,6 +16,7 @@
     "@capacitor/app": "^8.0.0",
     "@capacitor/cli": "^8.0.0",
     "@capacitor/core": "^8.0.0",
+    "@capacitor/push-notifications": "^8.1.3",
     "@capacitor/share": "^8.0.0"
   }
 }

@@ -381,20 +381,20 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--fg);outline-off
       <p class="pickmode" data-t>Kies je spelstand</p>
       <button class="mbtn hero play" id="go-classic">
         <span class="playico" aria-hidden="true">▶</span>
-        <span class="txt"><b data-t>Spelen</b><span data-t>Klassiek: leg blokken tot het bord vol zit en jaag op je record.</span></span>
+        <span class="txt"><b data-t>Spelen</b></span>
       </button>
       <button class="mbtn" id="go-camp">
         <span class="ico" aria-hidden="true"><i style="--c:#ff8a3d"></i><i style="--c:#2fb4f0"></i><i style="--c:#9a6cf5"></i><i style="--c:#2fbf6a"></i></span>
-        <span class="txt"><b data-t>Campagne</b><span id="camp-sub">220 levels op 11 kaarten, elk met een nieuw obstakel.</span></span>
+        <span class="txt"><b data-t>Campagne</b><span id="camp-sub" hidden></span></span>
       </button>
       <button class="mbtn" id="go-mp">
         <span class="ico" aria-hidden="true"><i style="--c:#3fc6ff"></i><i style="--c:#ff5f7e"></i><i style="--c:#ff5f7e"></i><i style="--c:#3fc6ff"></i></span>
-        <span class="txt"><b data-t>Multiplayer</b><span data-t>Duel van 1 minuut met dezelfde blokken, tegen een willekeurige speler of een vriend.</span></span>
+        <span class="txt"><b data-t>Multiplayer</b></span>
         <span class="badge" id="mp-badge" hidden>0</span>
       </button>
       <button class="mbtn" id="go-lb">
         <span class="ico" aria-hidden="true"><i style="--c:#ffd84d"></i><i style="--c:#ffd84d"></i><i style="--c:#a77bff"></i><i style="--c:#ff9a3d"></i></span>
-        <span class="txt"><b data-t>Klassement</b><span data-t>Wereld en je vrienden.</span></span>
+        <span class="txt"><b data-t>Klassement</b></span>
       </button>
     </div>
     <div class="me"><span class="who"><button class="linkbtn nickbtn" id="me-pick" hidden>✏️ <span data-t>Kies je gebruikersnaam</span></button><span id="me-name">–</span></span><span><span data-t>Record</span> <b id="me-best">0</b><span class="md" id="me-medals" hidden></span></span></div>
@@ -2799,7 +2799,7 @@ async function hammer(r,c){
 function renderMenu(){
   renderCoins();
   $('me-best').textContent=fmt(Math.max(localBest(),NET.player?.best||0));
-  $('camp-sub').textContent=campStars()?tx('Level {n}',{n:campNext()})+' · ★ '+campStars()+' / '+LEVELS*3:tx('220 levels op 11 kaarten, elk met een nieuw obstakel.');
+  {const cs=$('camp-sub'),st=campStars();cs.textContent=st?tx('Level {n}',{n:campNext()})+' · ★ '+st+' / '+LEVELS*3:'';cs.hidden=!st;}
   // the username is chosen once, here at the bottom of the menu; afterwards it is shown with a lock
   const nick=NET.player?.nick||'';$('me-name').textContent=nick?nick+' 🔒':'';$('me-name').title=nick?tx('Je gebruikersnaam staat vast.'):'';
   $('me-pick').hidden=!!nick;

@@ -460,7 +460,7 @@ const I18N={"en":{"Campagne":"Campaign","Klassiek":"Classic","Solo spelen tot he
 [["en",{"Laten we beginnen!":"Let's get started!","Eerst even de basis, in 5 snelle stapjes. Ken je het spel al? Sla dan gerust over.":"First the basics, in 5 quick steps. Already know the game? Feel free to skip.","Laat maar zien!":"Show me!","Overslaan":"Skip","Je kent nu alle basisregels. Kies in het menu hoe je wilt spelen.":"You now know all the basic rules. Pick how you want to play in the menu.","Naar het menu":"To the menu","Kies je spelstand":"Choose your game mode"}],
  ["fr",{"Laten we beginnen!":"C'est parti !","Eerst even de basis, in 5 snelle stapjes. Ken je het spel al? Sla dan gerust over.":"D'abord les bases, en 5 étapes rapides. Tu connais déjà le jeu ? Passe sans souci.","Laat maar zien!":"Montre-moi !","Overslaan":"Passer","Je kent nu alle basisregels. Kies in het menu hoe je wilt spelen.":"Tu connais maintenant toutes les règles de base. Choisis ton mode de jeu dans le menu.","Naar het menu":"Vers le menu","Kies je spelstand":"Choisis ton mode de jeu"}],
  ["de",{"Laten we beginnen!":"Los geht's!","Eerst even de basis, in 5 snelle stapjes. Ken je het spel al? Sla dan gerust over.":"Erst die Grundlagen, in 5 schnellen Schritten. Du kennst das Spiel schon? Dann überspring einfach.","Laat maar zien!":"Zeig mal!","Overslaan":"Überspringen","Je kent nu alle basisregels. Kies in het menu hoe je wilt spelen.":"Du kennst jetzt alle Grundregeln. Wähle im Menü, wie du spielen willst.","Naar het menu":"Zum Menü","Kies je spelstand":"Wähle deinen Spielmodus"}]].forEach(([l,o])=>Object.assign(I18N[l],o));
-[["en",{"Zonsondergang":"Sunset","Diepzee":"Deep sea","Ruimte":"Space","Neonnacht":"Neon night"}],["fr",{"Zonsondergang":"Coucher de soleil","Diepzee":"Grand large","Ruimte":"Espace","Neonnacht":"Nuit néon"}],["de",{"Zonsondergang":"Sonnenuntergang","Diepzee":"Tiefsee","Ruimte":"Weltall","Neonnacht":"Neonnacht"}]].forEach(([l,o])=>Object.assign(I18N[l],o));
+[["en",{"Zonsondergang":"Sunset","Kersenbloesem":"Cherry blossom","Winterwonder":"Winter wonder","Glitter":"Glitter","Racebaan":"Race track","Dino's":"Dinos"}],["fr",{"Zonsondergang":"Coucher de soleil","Kersenbloesem":"Fleur de cerisier","Winterwonder":"Féerie d’hiver","Glitter":"Paillettes","Racebaan":"Circuit","Dino's":"Dinos"}],["de",{"Zonsondergang":"Sonnenuntergang","Kersenbloesem":"Kirschblüte","Winterwonder":"Winterwunder","Glitter":"Glitzer","Racebaan":"Rennstrecke","Dino's":"Dinos"}]].forEach(([l,o])=>Object.assign(I18N[l],o));
 // heart counter
 [["en",{"Hartjes":"Hearts"}],["fr",{"Hartjes":"Cœurs"}],["de",{"Hartjes":"Herzen"}]].forEach(([l,o])=>Object.assign(I18N[l],o));
 // texts added for the heart and the end card
@@ -1068,7 +1068,7 @@ const MOSS=sprite(CS,(g,s)=>{g.fillStyle='#24813f';rr(g,1.5,2,s-3,s-4,10);g.fill
   g.fillStyle='#e9f9ec';[[.3,.35],[.66,.6],[.42,.72]].forEach(([a,b])=>{g.beginPath();g.arc(s*a,s*b,1.6,0,7);g.fill();});});
 /* ---------- themes: all free for everyone ----------
    Light and Dark are the calm themes: no moving background and no glow with the combo.
-   The four lively themes have their own colours, a softly moving background (fx) and a glow that grows
+   The lively themes have their own colours, a softly moving background (fx) and a glow that grows
    with the combo (heat). Block colours stay the same everywhere (they matter for colour lines and paint). */
 const THEMES=[
  {id:'vrolijk',name:'Light',icon:'☀️',base:'light',calm:true,meta:'#f1f6fd',vars:{},
@@ -1079,17 +1079,23 @@ const THEMES=[
  {id:'zon',name:'Zonsondergang',icon:'🌅',base:'light',fx:'motes',heat:'255,122,61',meta:'#ffe3d3',
   vars:{'--bg':'#ffe3d3','--glowA':'#ffc2a2','--glowB':'#ffb0cf','--soft':'#ffe0cf','--line':'#f2c3ab','--surface':'#fff8f3','--panel':'#fff8f3','--panel2':'#fff8f3'},
   pal:{bgA:'#fffaf6',bgB:'#fff1e8',frame:'rgba(200,90,50,.28)',cell:'#ffe2d2',cellHi:'rgba(255,255,255,.4)',slot:'rgba(255,255,255,.6)',shadow:'rgba(200,90,60,.3)'}},
- {id:'diepzee',name:'Diepzee',icon:'🐠',base:'dark',fx:'bubbles',heat:'63,224,192',meta:'#062a33',
-  vars:{'--bg':'#062a33','--glowA':'#0b4f5c','--glowB':'#123b6b','--panel':'#0c3a45','--panel2':'#0c3a45','--surface':'#0e4350','--soft':'#13505e','--line':'#1d6573'},
-  pal:{bgA:'#156372',bgB:'#105361',frame:'rgba(120,230,220,.35)',cell:'#1a7184',cellHi:'rgba(255,255,255,.05)',slot:'rgba(255,255,255,.07)',shadow:'rgba(0,0,0,.45)'}},
- {id:'ruimte',name:'Ruimte',icon:'🪐',base:'dark',fx:'stars',heat:'167,123,255',meta:'#0b0d24',
-  vars:{'--bg':'#0b0d24','--glowA':'#1b1f52','--glowB':'#3a1d4f','--panel':'#161a3d','--panel2':'#161a3d','--surface':'#191e45','--soft':'#232a5a','--line':'#2f3770'},
-  pal:{bgA:'#28307a',bgB:'#212868',frame:'rgba(170,160,255,.38)',cell:'#313a8a',cellHi:'rgba(255,255,255,.04)',slot:'rgba(255,255,255,.06)',shadow:'rgba(0,0,0,.5)'}},
- {id:'neon',name:'Neonnacht',icon:'🎮',base:'dark',fx:'neon',heat:'255,63,208',meta:'#120a1f',
-  vars:{'--bg':'#120a1f','--glowA':'#3a0d4a','--glowB':'#0b3a4a','--panel':'#1c1030','--panel2':'#1c1030','--surface':'#201236','--soft':'#2b1846','--line':'#4a2a70'},
-  pal:{bgA:'#2d1a50',bgB:'#251443',frame:'rgba(255,80,220,.55)',cell:'#38225f',cellHi:'rgba(120,240,255,.05)',slot:'rgba(255,255,255,.05)',shadow:'rgba(255,60,200,.25)'}}];
-// new players start with Zonsondergang; a saved choice is kept
-let themeId=(()=>{let t=store.get('blockers-theme');if(t==='donker')t='disco';return THEMES.some(x=>x.id===t)?t:'zon';})();
+ {id:'bloesem',name:'Kersenbloesem',icon:'🌸',base:'light',fx:'petals',heat:'255,120,170',meta:'#fde7ee',
+  vars:{'--bg':'#fde7ee','--glowA':'#ffd3e2','--glowB':'#e3e6ff','--soft':'#fbe0ea','--line':'#f1c6d6','--surface':'#fff8fb','--panel':'#fff8fb','--panel2':'#fff8fb'},
+  pal:{bgA:'#fffafc',bgB:'#fff0f5',frame:'rgba(210,90,140,.25)',cell:'#fbe1ea',cellHi:'rgba(255,255,255,.45)',slot:'rgba(255,255,255,.6)',shadow:'rgba(200,90,140,.25)'}},
+ {id:'winter',name:'Winterwonder',icon:'❄️',base:'light',fx:'snow',heat:'90,170,255',meta:'#e4f1fb',
+  vars:{'--bg':'#e4f1fb','--glowA':'#cde6fb','--glowB':'#e2dcff','--soft':'#dcecf8','--line':'#bcd6ea','--surface':'#f7fbff','--panel':'#f7fbff','--panel2':'#f7fbff'},
+  pal:{bgA:'#fbfdff',bgB:'#eef6fd',frame:'rgba(70,130,190,.25)',cell:'#dfeaf5',cellHi:'rgba(255,255,255,.5)',slot:'rgba(255,255,255,.65)',shadow:'rgba(70,120,180,.25)'}},
+ {id:'glitter',name:'Glitter',icon:'🦄',base:'light',fx:'glitter',heat:'255,90,200',meta:'#fde6f6',
+  vars:{'--bg':'#fde6f6','--glowA':'#ffc9ec','--glowB':'#dccbff','--soft':'#fadff3','--line':'#efc2e3','--surface':'#fff7fd','--panel':'#fff7fd','--panel2':'#fff7fd'},
+  pal:{bgA:'#fffafe',bgB:'#fdeffa',frame:'rgba(230,80,180,.35)',cell:'#f9e0f2',cellHi:'rgba(255,255,255,.5)',slot:'rgba(255,255,255,.6)',shadow:'rgba(200,70,170,.28)'}},
+ {id:'race',name:'Racebaan',icon:'🏎️',base:'dark',fx:'race',heat:'255,90,40',meta:'#2b2f36',
+  vars:{'--bg':'#2b2f36','--glowA':'#3b4049','--glowB':'#4a2a2a','--panel':'#353a43','--panel2':'#353a43','--surface':'#3a3f48','--soft':'#454b55','--line':'#5a616d','--accent':'#ffcf1f'},
+  pal:{bgA:'#4a505b',bgB:'#41464f',frame:'rgba(255,207,31,.6)',cell:'#565d69',cellHi:'rgba(255,255,255,.05)',slot:'rgba(255,255,255,.07)',shadow:'rgba(0,0,0,.45)'}},
+ {id:'dino',name:"Dino's",icon:'🦖',base:'light',fx:'dino',heat:'255,110,30',meta:'#e8f3d2',
+  vars:{'--bg':'#e8f3d2','--glowA':'#d4ebb0','--glowB':'#ffe0b0','--soft':'#e2efc8','--line':'#c3d9a0','--surface':'#fbfdf5','--panel':'#fbfdf5','--panel2':'#fbfdf5'},
+  pal:{bgA:'#fdfef8',bgB:'#f3f9e6',frame:'rgba(90,130,40,.3)',cell:'#e3eed0',cellHi:'rgba(255,255,255,.45)',slot:'rgba(255,255,255,.6)',shadow:'rgba(80,110,40,.28)'}}];
+// new players start with Zonsondergang; a saved choice is kept (the removed Diepzee, Ruimte and Neonnacht become Zonsondergang)
+let themeId=(()=>{let t=store.get('blockers-theme');if(t==='donker')t='disco';if(['diepzee','ruimte','neon'].includes(t))t='zon';return THEMES.some(x=>x.id===t)?t:'zon';})();
 const curTheme=()=>THEMES.find(x=>x.id===themeId)||THEMES[0];
 const dark=()=>curTheme().base==='dark';
 const dcol=c=>c;
@@ -1111,7 +1117,7 @@ function applyTheme(){
 const fx={c:document.getElementById('bgfx'),parts:[],kind:null,heat:0,target:0,last:0,run:false,t:0,shoot:null};
 function fxResize(){const r=Math.min(window.devicePixelRatio||1,2);fx.r=r;fx.c.width=Math.round(innerWidth*r);fx.c.height=Math.round(innerHeight*r);}
 function fxSeed(){
-  const n=fx.kind==='stars'?60:fx.kind==='disco'?70:32,R=Math.random;fx.parts=[];
+  const n=fx.kind==='snow'?80:fx.kind==='disco'?70:fx.kind==='glitter'?60:fx.kind==='race'?0:fx.kind==='petals'?40:32,R=Math.random;fx.parts=[];
   for(let i=0;i<n;i++)fx.parts.push({x:R(),y:R(),s:R(),p:R()*6.28,v:.3+R()*.7,h:i%3});
 }
 function startFx(){
@@ -1141,54 +1147,23 @@ function fxFrame(ts){
     else if(fx.kind==='motes'){p.y-=.0009*p.v*dt;if(p.y<-.05){p.y=1.05;p.x=Math.random();}
       const x=(p.x+Math.sin(t/60+p.p)*.02)*w,y=p.y*h,rad=(2+p.s*4)*r;
       g.fillStyle=['rgba(255,179,122,.45)','rgba(255,143,177,.4)','rgba(255,210,122,.45)'][p.h];g.beginPath();g.arc(x,y,rad,0,7);g.fill();}
-    else if(fx.kind==='bubbles'){p.y-=.0018*p.v*dt;if(p.y<-.05){p.y=1.05;p.x=Math.random();}
-      const x=(p.x+Math.sin(t/25+p.p)*.012)*w,y=p.y*h,rad=(3+p.s*7)*r;
-      g.strokeStyle='rgba(170,255,240,.35)';g.lineWidth=1.2*r;g.beginPath();g.arc(x,y,rad,0,7);g.stroke();
-      g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.arc(x-rad*.35,y-rad*.35,rad*.22,0,7);g.fill();}
-    else if(fx.kind==='stars'){const a=.25+.75*Math.abs(Math.sin(t/(18+p.v*30)+p.p));
-      g.fillStyle=`rgba(255,255,255,${a*.8})`;g.beginPath();g.arc(p.x*w,p.y*h,(.6+p.s*1.4)*r,0,7);g.fill();}
-    else if(fx.kind==='neon'){p.y+=.0007*p.v*dt;if(p.y>1.08){p.y=-.08;p.x=Math.random();}
-      const x=p.x*w,y=p.y*h,sz=(10+p.s*18)*r,c=['255,63,208','63,240,255','176,107,255'][p.h];
-      g.save();g.translate(x,y);g.rotate(t/90*(p.h?1:-1)+p.p);g.strokeStyle=`rgba(${c},.38)`;g.lineWidth=1.6*r;g.shadowColor=`rgb(${c})`;g.shadowBlur=8*r;
-      g.strokeRect(-sz/2,-sz/2,sz,sz);g.restore();}
+    else if(fx.kind==='petals'){p.y+=.0011*p.v*dt*(1+fx.heat);p.x+=.0004*dt*(1+fx.heat);if(p.y>1.05||p.x>1.05){p.y=-.05;p.x=Math.random()*1.1-.1;}
+      // cherry petals that tumble down
+      const x=(p.x+Math.sin(t/30+p.p)*.03)*w,y=p.y*h,k=(3+p.s*4)*r;g.save();g.translate(x,y);g.rotate(t/(14+p.v*10)+p.p);g.scale(1,.55+.45*Math.sin(t/9+p.p));
+      g.fillStyle=p.h?'rgba(255,170,200,.8)':'rgba(255,210,226,.85)';g.beginPath();g.ellipse(0,0,k,k*.6,0,0,7);g.fill();g.restore();}
+    else if(fx.kind==='snow'){p.y+=.0012*(.4+p.s)*dt*(1+fx.heat);if(p.y>1.03){p.y=-.03;p.x=Math.random();}
+      const x=(p.x+Math.sin(t/40+p.p)*.015)*w,y=p.y*h;g.fillStyle=`rgba(255,255,255,${.6+p.s*.4})`;g.beginPath();g.arc(x,y,(1.2+p.s*2.6)*r,0,7);g.fill();}
+    else if(fx.kind==='glitter'){const a=Math.max(0,Math.sin(t/(8+p.v*10)+p.p*3))*(1+fx.heat*.6);if(a<.15)continue;
+      // rainbow sparkles and little hearts
+      const x=p.x*w,y=p.y*h,c=['255,90,170','255,200,60','90,200,255','170,110,255','110,220,140'][(p.h+Math.floor(p.p*2))%5];
+      g.fillStyle=`rgba(${c},${Math.min(1,.8*a)})`;if(p.s<.25){const k=(4+p.s*8)*r*a;g.beginPath();g.moveTo(x,y+k*.35);g.bezierCurveTo(x-k*.9,y-k*.3,x-k*.4,y-k*.95,x,y-k*.4);
+        g.bezierCurveTo(x+k*.4,y-k*.95,x+k*.9,y-k*.3,x,y+k*.35);g.fill();}else star4(g,x,y,(3+p.s*6)*r*a);}
+    else if(fx.kind==='dino'){p.y-=.0006*p.v*dt;if(p.y<-.05){p.y=1.05;p.x=Math.random();}
+      // pollen and fireflies drifting up
+      const a=.4+.6*Math.abs(Math.sin(t/12+p.p));g.fillStyle=p.h?`rgba(255,230,120,${.55*a})`:`rgba(200,240,140,${.5*a})`;g.beginPath();g.arc((p.x+Math.sin(t/50+p.p)*.02)*w,p.y*h,(1.4+p.s*2.4)*r,0,7);g.fill();}
   }
-  // now and then a shooting star in Ruimte
-  if(fx.kind==='stars'){if(!fx.shoot&&Math.random()<.004)fx.shoot={x:Math.random()*.7,y:Math.random()*.4,k:0};
-    if(fx.shoot){const q=fx.shoot;q.k+=.025*dt;const x=(q.x+q.k*.35)*w,y=(q.y+q.k*.18)*h;
-      const gr=g.createLinearGradient(x-60*r,y-30*r,x,y);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(255,255,255,.85)');
-      g.strokeStyle=gr;g.lineWidth=2*r;g.beginPath();g.moveTo(x-60*r,y-30*r);g.lineTo(x,y);g.stroke();if(q.k>1)fx.shoot=null;}}
 }
 // a scene behind the particles for every lively theme: big, slow shapes that make each theme a place
-// a shark seen from the side, nose to the right; w swings the tail
-function sharkPath(g,L,wv){const tw=Math.sin(wv)*L*.04;g.beginPath();
-  g.moveTo(L*.5,0);g.quadraticCurveTo(L*.38,-L*.12,L*.1,-L*.125);
-  g.lineTo(L*.02,-L*.13);g.quadraticCurveTo(-L*.02,-L*.26,-L*.1,-L*.31);g.quadraticCurveTo(-L*.08,-L*.2,-L*.12,-L*.115);   // dorsal fin
-  g.quadraticCurveTo(-L*.28,-L*.09,-L*.4,-L*.035+tw*.3);
-  g.quadraticCurveTo(-L*.48,-L*.12+tw,-L*.6,-L*.27+tw);g.quadraticCurveTo(-L*.53,-L*.08+tw,-L*.5,tw*.6);               // tail, top
-  g.quadraticCurveTo(-L*.52,L*.08+tw,-L*.58,L*.15+tw);g.quadraticCurveTo(-L*.47,L*.08+tw,-L*.4,L*.035+tw*.3);           // tail, bottom
-  g.quadraticCurveTo(-L*.25,L*.08,-L*.05,L*.1);
-  g.quadraticCurveTo(-L*.08,L*.2,-L*.16,L*.27);g.quadraticCurveTo(-L*.02,L*.2,L*.08,L*.1);                              // side fin
-  g.quadraticCurveTo(L*.35,L*.09,L*.5,0);g.closePath();}
-// a small tropical fish facing right: four kinds (striped orange, blue with yellow tail, yellow, pink)
-function fishPaint(g,k,kind,wv){
-  const C=[['#ff8a2a','#ffb35c'],['#2f8cff','#6fc3ff'],['#ffd23a','#fff08a'],['#ff5fa8','#ff9bd0']][kind],tail=kind===1?'#ffd23a':C[0],sw=Math.sin(wv)*.35;
-  // tail fan
-  g.save();g.translate(-k*1.25,0);g.rotate(sw);g.fillStyle=tail;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(-k*.6,-k*1.1,-k*1.1,-k*.9);
-  g.quadraticCurveTo(-k*.7,0,-k*1.1,k*.9);g.quadraticCurveTo(-k*.6,k*1.1,0,0);g.fill();g.restore();
-  // fins
-  g.fillStyle=C[0];g.beginPath();g.moveTo(-k*.5,-k*.6);g.quadraticCurveTo(0,-k*1.35,k*.5,-k*.62);g.closePath();g.fill();
-  g.beginPath();g.moveTo(-k*.3,k*.6);g.quadraticCurveTo(0,k*1.05,k*.35,k*.6);g.closePath();g.fill();
-  // body with a light belly
-  const bg=g.createLinearGradient(0,-k*.8,0,k*.8);bg.addColorStop(0,C[0]);bg.addColorStop(1,C[1]);g.fillStyle=bg;
-  g.beginPath();g.ellipse(0,0,k*1.4,k*.78,0,0,7);g.fill();
-  if(kind===0){g.save();g.beginPath();g.ellipse(0,0,k*1.4,k*.78,0,0,7);g.clip();g.fillStyle='#fff';
-    [[.55,.22],[-.2,.26],[-.95,.2]].forEach(([x,ww])=>{g.beginPath();g.ellipse(k*x,0,k*ww,k*.9,0,0,7);g.fill();});
-    g.strokeStyle='#3a1a0a';g.lineWidth=k*.06;[[.55,.22],[-.2,.26],[-.95,.2]].forEach(([x,ww])=>{g.beginPath();g.ellipse(k*x,0,k*ww,k*.9,0,0,7);g.stroke();});g.restore();}
-  if(kind===1){g.fillStyle='rgba(10,30,90,.8)';g.beginPath();g.moveTo(-k*.9,-k*.2);g.quadraticCurveTo(0,-k*.75,k*.6,-k*.35);g.quadraticCurveTo(0,-k*.2,-k*.9,-k*.2);g.fill();}
-  // shine and eye
-  g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(k*.2,-k*.35,k*.7,k*.16,-.1,0,7);g.fill();
-  g.fillStyle='#fff';g.beginPath();g.arc(k*.85,-k*.15,k*.22,0,7);g.fill();g.fillStyle='#0b1a2a';g.beginPath();g.arc(k*.9,-k*.15,k*.12,0,7);g.fill();
-}
 const star4=(g,x,y,k)=>{g.beginPath();g.moveTo(x,y-k);g.lineTo(x+k*.2,y-k*.2);g.lineTo(x+k,y);g.lineTo(x+k*.2,y+k*.2);g.lineTo(x,y+k);g.lineTo(x-k*.2,y+k*.2);g.lineTo(x-k,y);g.lineTo(x-k*.2,y-k*.2);g.closePath();g.fill();};
 const SCENE={
   // Zonsondergang: a big striped sun low on the horizon, soft clouds drifting, hills and birds
@@ -1212,81 +1187,166 @@ const SCENE={
     for(let i=0;i<5;i++){const x=((t*(1.1+i*.15)*r+i*97*r)%(w+80*r))-40*r,y=h*(.3+((i*37)%17)/80)+Math.sin(t/12+i)*6*r,k=(6+i%3*2)*r,fl=Math.sin(t/3+i*2)*.6;
       g.beginPath();g.moveTo(x-k,y-k*fl*.5);g.quadraticCurveTo(x-k*.4,y-k*.6,x,y);g.quadraticCurveTo(x+k*.4,y-k*.6,x+k,y-k*fl*.5);g.stroke();}
   },
-  // Diepzee: light rays from the surface, swaying seaweed, little fish and a turtle-slow jellyfish
-  bubbles(g,w,h,r,t,heat){
-    g.save();g.globalCompositeOperation='lighter';
-    for(let i=0;i<6;i++){const x=w*(.1+i*.17)+Math.sin(t/60+i)*w*.05,sp=w*(.05+(i%3)*.03);
-      const gr=g.createLinearGradient(0,0,0,h*.85);gr.addColorStop(0,`rgba(140,255,240,${.24+heat*.12})`);gr.addColorStop(1,'rgba(140,255,240,0)');
-      g.fillStyle=gr;g.beginPath();g.moveTo(x-sp*.3,0);g.lineTo(x+sp*.3,0);g.lineTo(x+sp*1.6+Math.sin(t/40+i)*20*r,h*.85);g.lineTo(x-sp*.8,h*.85);g.closePath();g.fill();}
-    g.restore();
-    // jellyfish
-    for(let i=0;i<2;i++){const x=w*(.2+i*.6)+Math.sin(t/50+i*3)*w*.06,y=h*(.3+i*.25)-((t*.4*r)%(h*.4))*0+Math.sin(t/20+i)*12*r,R=(16+i*6)*r,pulse=1+Math.sin(t/7+i)*.08;
-      g.fillStyle=i?'rgba(255,150,230,.35)':'rgba(170,140,255,.35)';g.beginPath();g.ellipse(x,y,R*pulse,R*.7/pulse,0,Math.PI,0);g.fill();
-      g.strokeStyle=g.fillStyle;g.lineWidth=1.5*r;for(let k=-2;k<=2;k++){g.beginPath();g.moveTo(x+k*R*.35,y);
-        g.quadraticCurveTo(x+k*R*.35+Math.sin(t/8+k)*6*r,y+R*1.1,x+k*R*.3,y+R*1.9);g.stroke();}}
-    // far away: the shadow of a giant shark glides slowly through the deep, about once a minute
-    {const L=w*1.15,span=w+L*1.4,p=(t*.55*r)%(span*1.6);
-      if(p<span){const x=w+L*.7-p,y=h*.4+Math.sin(t/90)*h*.04;
-        g.save();g.translate(x,y);g.scale(-1,1);g.filter=`blur(${Math.round(5*r)}px)`;g.fillStyle=`rgba(2,16,24,${.5+heat*.1})`;sharkPath(g,L,t/9);g.fill();g.restore();}}
-    // two sharks on patrol, a little closer
-    for(let i=0;i<2;i++){const dir=i?1:-1,L=(105+i*30)*r,span=w+L*2,p=(t*(.7+i*.25)*r+i*span*.5)%span,x=dir>0?p-L:w+L-p,y=h*(.22+i*.4)+Math.sin(t/25+i*2)*10*r;
-      g.save();g.translate(x,y);g.scale(dir,1);const sg=g.createLinearGradient(0,-L*.2,0,L*.15);sg.addColorStop(0,'rgba(70,110,135,.75)');sg.addColorStop(.6,'rgba(120,160,180,.7)');sg.addColorStop(1,'rgba(210,230,235,.7)');
-      g.fillStyle=sg;sharkPath(g,L,t/5+i);g.fill();g.fillStyle='rgba(5,20,30,.85)';g.beginPath();g.arc(L*.33,-L*.035,L*.018,0,7);g.fill();
-      g.strokeStyle='rgba(20,50,65,.5)';g.lineWidth=1*r;for(let k=0;k<3;k++){g.beginPath();g.moveTo(L*(.2-k*.03),-L*.02);g.lineTo(L*(.21-k*.03),L*.05);g.stroke();}g.restore();}
-    // a school of tropical fish
-    for(let i=0;i<7;i++){const dir=i%2?1:-1,sp=(.9+(i%3)*.4)*r,k=(8+(i%3)*3)*r,span=w+60*r,p=(t*sp+i*131*r)%span,x=dir>0?p-30*r:w+30*r-p,
-      y=h*(.15+i*.11)+Math.sin(t/14+i)*8*r;
-      g.save();g.translate(x,y);g.scale(dir,1);fishPaint(g,k,i%4,t/3+i);g.restore();}
-    // seaweed
-    for(let i=0;i<9;i++){const x=w*(i+.5)/9,hh=h*(.05+((i*7)%5)*.012),c=i%2?'rgba(40,200,150,.55)':'rgba(30,150,120,.6)';
-      g.strokeStyle=c;g.lineWidth=(5+i%3*2)*r;g.lineCap='round';g.beginPath();g.moveTo(x,h+4*r);
-      for(let k=1;k<=6;k++){const yy=h-hh*k/6;g.lineTo(x+Math.sin(t/18+i+k*.7)*k*2.4*r,yy);}g.stroke();}
+  // Kersenbloesem: a soft lilac mountain with snow, a small pagoda, and cherry branches in bloom that sway
+  petals(g,w,h,r,t,heat){
+    const sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,'rgba(255,214,230,.55)');sky.addColorStop(.6,'rgba(232,236,255,.35)');sky.addColorStop(1,'rgba(255,236,244,0)');
+    g.fillStyle=sky;g.fillRect(0,0,w,h);
+    // a pale sun
+    const sun=g.createRadialGradient(w*.72,h*.7,0,w*.72,h*.7,Math.min(w,h)*.22);sun.addColorStop(0,`rgba(255,180,200,${.45+heat*.2})`);sun.addColorStop(1,'rgba(255,180,200,0)');
+    g.fillStyle=sun;g.fillRect(0,0,w,h);
+    // the mountain with a snow cap
+    const mx=w*.42,top=h*.74,base=h*1.0,half=w*.62;
+    g.fillStyle='rgba(176,160,214,.55)';g.beginPath();g.moveTo(mx-half,base);g.quadraticCurveTo(mx-half*.35,top+h*.06,mx-half*.12,top);g.lineTo(mx+half*.12,top);
+    g.quadraticCurveTo(mx+half*.35,top+h*.06,mx+half,base);g.closePath();g.fill();
+    g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.moveTo(mx-half*.12,top);g.lineTo(mx+half*.12,top);g.lineTo(mx+half*.2,top+h*.035);
+    for(let i=0;i<=6;i++)g.lineTo(mx+half*(.2-i*.4/6),top+h*(.035+(i%2?.012:0)));g.closePath();g.fill();
+    // hills
+    [[.95,'rgba(244,170,200,.5)',.035,1.6],[.985,'rgba(226,130,172,.55)',.03,2.4]].forEach(([b,c,amp,f])=>{g.fillStyle=c;g.beginPath();g.moveTo(0,h);
+      for(let x=0;x<=w;x+=8*r)g.lineTo(x,h*b-Math.sin(x/w*Math.PI*f+.6)*h*amp);g.lineTo(w,h);g.closePath();g.fill();});
+    // a small pagoda on the right hill
+    {const px=w*.84,py=h*.935,k=Math.min(w,h)*.045;g.fillStyle='rgba(150,60,90,.75)';
+      for(let i=0;i<3;i++){const y=py-i*k*1.05,ww=k*(1.7-i*.35);g.fillRect(px-ww*.32,y-k*.55,ww*.64,k*.55);
+        g.beginPath();g.moveTo(px-ww*.75,y-k*.5);g.quadraticCurveTo(px,y-k*1.05,px+ww*.75,y-k*.5);g.lineTo(px+ww*.6,y-k*.38);g.lineTo(px-ww*.6,y-k*.38);g.closePath();g.fill();}
+      g.fillRect(px-k*.04,py-3.6*k,k*.08,k*.5);}
+    // cherry branches from both top corners, swaying a little, full of blossoms
+    const branch=(sx,dir,ph)=>{g.save();g.translate(sx,-4*r);g.rotate(Math.sin(t/70+ph)*.025*dir);g.scale(dir,1);
+      const L=Math.min(w*.62,h*.4);g.strokeStyle='rgba(110,60,70,.85)';g.lineCap='round';
+      const segs=[[0,0,L*.45,L*.22,L*.75,L*.18,7],[L*.3,L*.12,L*.38,L*.3,L*.28,L*.42,4],[L*.55,L*.2,L*.7,L*.34,L*.86,L*.36,3.5],[L*.12,L*.05,L*.2,L*.18,L*.1,L*.28,3]];
+      segs.forEach(([x0,y0,cx,cy,x1,y1,lw])=>{g.lineWidth=lw*r;g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo(cx,cy,x1,y1);g.stroke();});
+      const rnd=mulberry32(ph*100|0);
+      for(let i=0;i<34;i++){const s=segs[i%4],q=.25+rnd()*.75,x=s[0]+(s[4]-s[0])*q+(rnd()-.5)*L*.08,y=s[1]+(s[5]-s[1])*q+(rnd()-.5)*L*.08,k=(4+rnd()*4)*r;
+        g.fillStyle=rnd()<.5?'rgba(255,183,207,.95)':'rgba(255,214,228,.95)';
+        for(let p=0;p<5;p++){const a=p*1.2566+i;g.beginPath();g.ellipse(x+Math.cos(a)*k*.55,y+Math.sin(a)*k*.55,k*.5,k*.36,a,0,7);g.fill();}
+        g.fillStyle='rgba(214,80,130,.9)';g.beginPath();g.arc(x,y,k*.18,0,7);g.fill();}
+      g.restore();};
+    branch(0,1,1);branch(w,-1,2);
   },
-  // Ruimte: coloured nebula clouds that turn slowly, a ringed planet and a small moon
-  stars(g,w,h,r,t,heat){
+  // Winterwonder: a soft northern light, snowy hills with pine trees and a string of lights that twinkle
+  snow(g,w,h,r,t,heat){
     g.save();g.globalCompositeOperation='lighter';
-    [['120,80,255',.25,.3,.55],['255,80,180',.75,.55,.5],['60,200,255',.4,.8,.45]].forEach(([c,x0,y0,s0],i)=>{
-      const x=w*(x0+Math.sin(t/200+i*2)*.08),y=h*(y0+Math.cos(t/240+i)*.05),R=Math.max(w,h)*s0*(1+heat*.15);
-      const gr=g.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,`rgba(${c},${.32+heat*.15})`);gr.addColorStop(.5,`rgba(${c},.12)`);gr.addColorStop(1,`rgba(${c},0)`);
-      g.fillStyle=gr;g.fillRect(0,0,w,h);});
+    [['120,240,200',.16,0],['170,140,255',.24,2],['110,200,255',.3,4]].forEach(([c,y0,ph])=>{
+      g.strokeStyle=`rgba(${c},${.16+heat*.12})`;g.lineWidth=h*.06;g.lineCap='round';g.beginPath();
+      for(let x=-20*r;x<=w+20*r;x+=10*r){const y=h*y0+Math.sin(x/w*5+t/40+ph)*h*.035+Math.sin(x/w*11+t/23)*h*.01;x<0?g.moveTo(x,y):g.lineTo(x,y);}g.stroke();});
     g.restore();
-    // ringed planet, bottom right
-    const px=w*.14,py=h*.985,R=Math.min(w,h)*.15,tilt=-.3;
-    const ring=(front)=>{g.save();g.translate(px,py);g.rotate(tilt);g.strokeStyle='rgba(255,220,170,.55)';g.lineWidth=5*r;g.beginPath();
-      g.ellipse(0,0,R*1.75,R*.42,0,front?0:Math.PI,front?Math.PI:Math.PI*2);g.stroke();g.strokeStyle='rgba(255,180,120,.35)';g.lineWidth=3*r;g.beginPath();
-      g.ellipse(0,0,R*1.45,R*.33,0,front?0:Math.PI,front?Math.PI:Math.PI*2);g.stroke();g.restore();};
-    ring(false);
-    const pg=g.createRadialGradient(px-R*.4,py-R*.4,R*.1,px,py,R);pg.addColorStop(0,'#ffd1a6');pg.addColorStop(.6,'#e0708f');pg.addColorStop(1,'#5a2a6e');
-    g.fillStyle=pg;g.beginPath();g.arc(px,py,R,0,7);g.fill();
-    g.save();g.beginPath();g.arc(px,py,R,0,7);g.clip();g.fillStyle='rgba(255,255,255,.12)';
-    for(let i=0;i<4;i++){g.fillRect(px-R,py-R*.6+i*R*.35+Math.sin(t/30+i)*2*r,R*2,R*.08);}g.restore();
-    ring(true);
-    // a small moon circling the planet
-    const ma=t/40,mx=px+Math.cos(ma)*R*2.3,my=py+Math.sin(ma)*R*.6;if(Math.sin(ma)>-.2||true){
-      g.fillStyle='#cfd3ff';g.beginPath();g.arc(mx,my,R*.18,0,7);g.fill();}
-    // a far galaxy swirl, top left
-    g.save();g.translate(w*.93,h*.42);g.rotate(t/300);g.fillStyle='rgba(255,255,255,.5)';
-    for(let i=0;i<70;i++){const a=i*.35,d=i*.55*r;g.globalAlpha=1-i/70;g.beginPath();g.arc(Math.cos(a)*d,Math.sin(a)*d*.5,1.1*r,0,7);g.fill();
-      g.beginPath();g.arc(-Math.cos(a)*d,-Math.sin(a)*d*.5,1.1*r,0,7);g.fill();}
-    g.restore();g.globalAlpha=1;
+    // a string of lights across the top
+    const bulbs=['255,80,90','255,210,60','80,200,120','80,160,255','255,120,220'];
+    g.strokeStyle='rgba(60,80,110,.55)';g.lineWidth=1.4*r;g.beginPath();
+    for(let x=0;x<=w;x+=6*r){const y=h*.05+Math.sin(x/w*Math.PI*3)*h*.025;x?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();
+    for(let i=0;i<14;i++){const x=w*(i+.5)/14,y=h*.05+Math.sin(x/w*Math.PI*3)*h*.025+5*r,on=.45+.55*Math.max(0,Math.sin(t/8+i*1.7)),c=bulbs[i%5];
+      const gl=g.createRadialGradient(x,y,0,x,y,12*r);gl.addColorStop(0,`rgba(${c},${.55*on})`);gl.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gl;g.fillRect(x-12*r,y-12*r,24*r,24*r);
+      g.fillStyle=`rgba(${c},${.6+.4*on})`;g.beginPath();g.ellipse(x,y,3*r,4.5*r,0,0,7);g.fill();}
+    // snowy hills with pine trees
+    const hill=(b,amp,f,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(0,h);for(let x=0;x<=w;x+=8*r)g.lineTo(x,h*b-Math.sin(x/w*Math.PI*f+.8)*h*amp);g.lineTo(w,h);g.closePath();g.fill();};
+    hill(.9,.04,1.4,'rgba(200,222,242,.8)');
+    const pine=(x,y,k)=>{g.fillStyle='rgba(60,110,130,.8)';for(let i=0;i<3;i++){const yy=y-i*k*.55,ww=k*(.62-i*.14);
+        g.beginPath();g.moveTo(x,yy-k*.7);g.lineTo(x+ww,yy);g.lineTo(x-ww,yy);g.closePath();g.fill();
+        g.fillStyle='rgba(255,255,255,.95)';g.beginPath();g.moveTo(x,yy-k*.7);g.lineTo(x+ww*.45,yy-k*.38);g.lineTo(x-ww*.45,yy-k*.38);g.closePath();g.fill();g.fillStyle='rgba(60,110,130,.8)';}};
+    [[.08,.93,1],[.2,.91,.75],[.74,.9,.9],[.88,.925,1.15]].forEach(([x,y,s])=>pine(w*x,h*y,Math.min(w,h)*.09*s));
+    hill(.97,.025,2.2,'rgba(255,255,255,.92)');
   },
-  // Neonnacht: a retro sun and a glowing grid floor that rolls towards you, with a mountain line
-  neon(g,w,h,r,t,heat){
-    const hz=h*.8,sx=w/2,R=Math.min(w*.34,h*.18);
-    const sg=g.createLinearGradient(0,hz-R,0,hz);sg.addColorStop(0,'#ffe14d');sg.addColorStop(.5,'#ff5fb0');sg.addColorStop(1,'#a43cff');
-    g.save();g.shadowColor='#ff4fd0';g.shadowBlur=30*r*(1+heat);g.fillStyle=sg;g.beginPath();g.arc(sx,hz,R,Math.PI,0);g.fill();g.restore();
-    g.save();g.globalCompositeOperation='destination-out';for(let i=0;i<6;i++){const y=hz-R*.55+i*R*.11+((t*.3)%(R*.11));g.fillRect(sx-R,y,R*2,R*(.015+i*.012));}g.restore();
-    // mountains on the horizon
-    g.fillStyle='rgba(30,8,50,.95)';g.strokeStyle='rgba(63,240,255,.8)';g.lineWidth=1.5*r;g.beginPath();g.moveTo(0,hz);
-    [[0,0],[.1,-.05],[.2,-.02],[.3,-.08],[.42,-.03],[.5,-.01],[.6,-.06],[.72,-.02],[.85,-.09],[1,-.03]].forEach(([x,y])=>g.lineTo(x*w,hz+y*h*.6));
-    g.lineTo(w,hz);g.closePath();g.fill();g.stroke();
-    // the floor
-    const fl=g.createLinearGradient(0,hz,0,h);fl.addColorStop(0,'rgba(60,0,80,.85)');fl.addColorStop(1,'rgba(20,0,40,.9)');g.fillStyle=fl;g.fillRect(0,hz,w,h-hz);
-    g.save();g.strokeStyle=`rgba(255,63,208,${.45+heat*.35})`;g.shadowColor='#ff3fd0';g.shadowBlur=6*r;g.lineWidth=1.4*r;
-    const sp=(t*.02*(1+heat*1.5))%1;
-    for(let i=0;i<12;i++){const z=(i+sp)/12,y=hz+(h-hz)*z*z;g.globalAlpha=.25+.75*z;g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();}
-    g.globalAlpha=.55;for(let i=-10;i<=10;i++){g.beginPath();g.moveTo(sx+i*w*.04,hz);g.lineTo(sx+i*w*.32,h);g.stroke();}
-    g.restore();
+  // Glitter: a big rainbow, fluffy clouds at its feet and a unicorn that gallops by with a rainbow trail
+  glitter(g,w,h,r,t,heat){
+    const cx=w*.5,cy=h*1.02,R=Math.max(w*.62,h*.34),band=R*.07,shim=.5+.5*Math.sin(t/20);
+    ['255,90,120','255,160,70','255,225,80','110,220,130','90,180,255','150,120,255','230,110,230'].forEach((c,i)=>{
+      g.strokeStyle=`rgba(${c},${.32+heat*.2+shim*.06})`;g.lineWidth=band;g.beginPath();g.arc(cx,cy,R-i*band,Math.PI,0);g.stroke();});
+    const cloud=(x,y,k)=>{g.fillStyle='rgba(255,255,255,.95)';[[0,0,.5],[.42,-.12,.4],[.8,0,.45],[.4,.12,.42]].forEach(([dx,dy,rr])=>{g.beginPath();g.ellipse(x+dx*k,y+dy*k,rr*k,rr*k*.7,0,0,7);g.fill();});};
+    const ck=Math.min(w,h)*.16;cloud(cx-R-ck*.1,cy-ck*.35,ck);cloud(cx+R-ck*.75,cy-ck*.35,ck);
+    for(let i=0;i<3;i++){const k=Math.min(w,h)*(.08+i*.02),x=((t*(.18+i*.06)*r+i*w*.4)%(w+k*3))-k*1.5;cloud(x,h*(.1+i*.17),k);}
+    // the unicorn: once in a while it gallops along the bottom, leaving a rainbow trail
+    const L=Math.min(w,h)*.22,span=w+L*4,p=(t*1.15*r)%(span*1.8);
+    if(p<span){const x=p-L*2,y=h*.86+Math.abs(Math.sin(t/3))*-L*.12,step=Math.sin(t/2.2);
+      ['255,90,120','255,225,80','90,180,255','230,110,230'].forEach((c,i)=>{const gr=g.createLinearGradient(x-L*3,0,x-L*.3,0);gr.addColorStop(0,`rgba(${c},0)`);gr.addColorStop(1,`rgba(${c},.6)`);
+        g.strokeStyle=gr;g.lineWidth=L*.08;g.beginPath();g.moveTo(x-L*3,y-L*.05+i*L*.08+Math.sin(t/4+i)*3*r);g.lineTo(x-L*.3,y-L*.05+i*L*.08);g.stroke();});
+      g.save();g.translate(x,y);
+      g.strokeStyle='#cdb3e0';g.lineWidth=L*.11;g.lineCap='round';
+      [[-.3,1],[-.18,-1],[.25,-1],[.37,1]].forEach(([lx,d])=>{g.beginPath();g.moveTo(L*lx,L*.05);g.lineTo(L*lx+step*d*L*.14,L*.38);g.stroke();});
+      g.fillStyle='#ffffff';g.strokeStyle='rgba(150,110,190,.7)';g.lineWidth=Math.max(1.2*r,L*.025);g.beginPath();g.ellipse(0,0,L*.48,L*.22,0,0,7);g.fill();g.stroke();
+      g.beginPath();g.moveTo(L*.3,-L*.08);g.quadraticCurveTo(L*.45,-L*.42,L*.62,-L*.36);g.lineTo(L*.72,-L*.2);g.quadraticCurveTo(L*.55,-L*.12,L*.42,L*.05);g.closePath();g.fill();g.stroke();
+      g.fillStyle='#ffffff';g.beginPath();g.ellipse(L*.28,-L*.02,L*.16,L*.16,0,0,7);g.fill();
+      g.fillStyle='#ffd23a';g.beginPath();g.moveTo(L*.58,-L*.38);g.lineTo(L*.74,-L*.62);g.lineTo(L*.64,-L*.36);g.closePath();g.fill();
+      ['#ff6fb5','#b47cff','#5fc8ff'].forEach((c,i)=>{g.fillStyle=c;g.beginPath();g.ellipse(L*(.42-i*.07),-L*(.32-i*.06),L*.1,L*.06,-.6,0,7);g.fill();
+        g.beginPath();g.ellipse(-L*(.5+i*.06),-L*.02+i*L*.06+Math.sin(t/3+i)*L*.03,L*.13,L*.05,.3,0,7);g.fill();});
+      g.fillStyle='#4b2a5a';g.beginPath();g.arc(L*.6,-L*.27,L*.03,0,7);g.fill();
+      g.restore();}
+  },
+  // Racebaan: the track seen from above, rolling towards you, red-white kerbs, a finish line now and then and race cars that overtake
+  race(g,w,h,r,t,heat){
+    const sp=(4+heat*7)*r,roll=t*sp;
+    // asphalt grain
+    const rnd=mulberry32(7);g.fillStyle='rgba(255,255,255,.05)';
+    for(let i=0;i<90;i++){const x=rnd()*w,y=((rnd()*h+roll)%h);g.fillRect(x,y,1.5*r,1.5*r);}
+    // kerbs on both sides
+    const kw=w*.045,kh=22*r;for(let y=-kh*2+(roll%(kh*2));y<h;y+=kh){const red=Math.round((y-(roll%(kh*2)))/kh)%2===0;
+      g.fillStyle=red?'rgba(230,40,40,.9)':'rgba(245,245,245,.9)';g.fillRect(0,y,kw,kh);g.fillRect(w-kw,y,kw,kh);}
+    // lane lines
+    g.fillStyle='rgba(255,255,255,.55)';const dash=36*r,gap=30*r;
+    [1/3,2/3].forEach(f=>{const x=kw+(w-kw*2)*f;for(let y=-dash-gap+(roll%(dash+gap));y<h;y+=dash+gap)g.fillRect(x-2*r,y,4*r,dash);});
+    // a chequered finish line that comes by now and then
+    {const per=h*3,y=(roll%per)-per*.2;if(y>-30*r&&y<h){const sq=(w-kw*2)/14;for(let i=0;i<14;i++)for(let j=0;j<2;j++){g.fillStyle=(i+j)%2?'rgba(20,20,20,.85)':'rgba(250,250,250,.9)';g.fillRect(kw+i*sq,y+j*sq,sq,sq);}}}
+    // race cars overtaking in the lanes
+    const cars=[['#e8282f','#ffffff'],['#1f6fff','#ffd400'],['#ffd400','#111111'],['#18b45a','#ffffff']];
+    for(let i=0;i<4;i++){const lane=kw+(w-kw*2)*((i%3)+.5)/3,cw=Math.min(w*.08,34*r),ch=cw*2.1,per=h+ch*2,y=h+ch-((t*(1.4+i*.35)*(1+heat*1.5)*r*4+i*per*.37)%(per*1.6));
+      if(y<-ch||y>h+ch)continue;const [c1,c2]=cars[i];
+      // smoke puffs behind a car when the combo is hot
+      if(heat>.15)for(let k=0;k<4;k++){const yy=y+ch*.6+k*cw*.5+((t*3)%(cw*.5)),a=heat*.35*(1-k/4);g.fillStyle=`rgba(200,200,200,${a})`;g.beginPath();g.arc(lane+Math.sin(t+k)*cw*.2,yy,cw*(.25+k*.12),0,7);g.fill();}
+      g.save();g.translate(lane,y);
+      // a formula car seen from above, nose up: wheels, a body that narrows to the nose, wings, stripe and the driver's helmet
+      g.fillStyle='#151515';[[-.62,-.3],[.62,-.3],[-.66,.3],[.66,.3]].forEach(([a,b2])=>{rr(g,cw*a-cw*.16,ch*b2-cw*.26,cw*.32,cw*.52,3*r);g.fill();});
+      g.fillStyle=c1;g.beginPath();g.moveTo(-cw*.12,-ch*.5);g.lineTo(cw*.12,-ch*.5);g.lineTo(cw*.3,-ch*.12);g.lineTo(cw*.42,ch*.18);g.lineTo(cw*.36,ch*.44);
+      g.lineTo(-cw*.36,ch*.44);g.lineTo(-cw*.42,ch*.18);g.lineTo(-cw*.3,-ch*.12);g.closePath();g.fill();
+      g.fillRect(-cw*.6,-ch*.5,cw*1.2,cw*.16);g.fillStyle=c2;g.fillRect(-cw*.66,ch*.4,cw*1.32,cw*.2);
+      g.fillRect(-cw*.07,-ch*.46,cw*.14,ch*.86);
+      g.fillStyle='rgba(15,20,35,.9)';g.beginPath();g.ellipse(0,ch*.06,cw*.2,cw*.36,0,0,7);g.fill();
+      g.fillStyle=c2;g.beginPath();g.arc(0,ch*.04,cw*.13,0,7);g.fill();
+      g.restore();}
+  },
+  // Dino's: a volcano that smokes (and spits lava with a combo), jungle hills, a walking T-rex and pterodactyls
+  dino(g,w,h,r,t,heat){
+    const sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,'rgba(255,226,170,.35)');sky.addColorStop(1,'rgba(220,240,190,0)');g.fillStyle=sky;g.fillRect(0,0,w,h);
+    // the volcano
+    const vx=w*.72,vt=h*.66,vb=h*.98,vw=w*.5;
+    for(let i=0;i<6;i++){const k=((t*.6+i*40)%240)/240,y=vt-k*h*.35,x=vx+Math.sin(t/30+i)*w*.03+k*w*.08,rad=(14+k*40)*r;
+      g.fillStyle=`rgba(120,110,110,${.35*(1-k)})`;g.beginPath();g.arc(x,y,rad,0,7);g.fill();}
+    const vg=g.createLinearGradient(0,vt,0,vb);vg.addColorStop(0,'rgba(140,90,70,.8)');vg.addColorStop(1,'rgba(100,70,60,.75)');
+    g.fillStyle=vg;g.beginPath();g.moveTo(vx-vw*.5,vb);g.lineTo(vx-vw*.09,vt);g.lineTo(vx+vw*.09,vt);g.lineTo(vx+vw*.5,vb);g.closePath();g.fill();
+    // a glowing crater and two lava streams down the side
+    const cg=g.createRadialGradient(vx,vt,0,vx,vt,vw*.2);cg.addColorStop(0,`rgba(255,170,60,${.55+heat*.35})`);cg.addColorStop(1,'rgba(255,120,40,0)');g.fillStyle=cg;g.fillRect(vx-vw*.2,vt-vw*.2,vw*.4,vw*.4);
+    const lava=(dx,len,wd)=>{const lg=g.createLinearGradient(0,vt,0,vt+h*len);lg.addColorStop(0,'rgba(255,220,90,.95)');lg.addColorStop(.5,'rgba(255,130,40,.9)');lg.addColorStop(1,'rgba(220,60,30,.6)');
+      g.fillStyle=lg;g.beginPath();g.moveTo(vx-vw*.05,vt);g.quadraticCurveTo(vx+vw*dx*.5,vt+h*len*.5,vx+vw*dx,vt+h*len);g.lineTo(vx+vw*dx+wd*r*.4,vt+h*len);
+      g.quadraticCurveTo(vx+vw*dx*.5+wd*r,vt+h*len*.5,vx+vw*.05,vt);g.closePath();g.fill();};
+    lava(-.16,.2,9);lava(.1,.13,7);
+    g.fillStyle=`rgba(255,${150+Math.sin(t/6)*40|0},50,.95)`;g.beginPath();g.ellipse(vx,vt,vw*.09,h*.01,0,0,7);g.fill();
+    // lava blobs when the combo is hot
+    if(heat>.1)for(let i=0;i<12;i++){const k=((t*.9+i*17)%60)/60,dir=i%2?1:-1,x=vx+dir*k*w*(.12+(i%3)*.08),y=vt-Math.sin(k*Math.PI)*h*(.1+heat*.12)+k*h*.06;
+      const c=`255,${110+(i%4)*30},30`,rad=(4+i%4*1.5)*r;const lg=g.createRadialGradient(x,y,0,x,y,rad*2.4);lg.addColorStop(0,`rgba(${c},${heat*(1-k)})`);lg.addColorStop(1,`rgba(${c},0)`);
+      g.fillStyle=lg;g.beginPath();g.arc(x,y,rad*2.4,0,7);g.fill();g.fillStyle=`rgba(255,230,120,${heat*(1-k)})`;g.beginPath();g.arc(x,y,rad*.6,0,7);g.fill();}
+    // pterodactyls
+    for(let i=0;i<3;i++){const k=(10+i*3)*r,x=((t*(1.5+i*.4)*r+i*w*.5)%(w+k*6))-k*3,y=h*(.12+i*.12)+Math.sin(t/14+i)*10*r,fl=Math.sin(t/2.4+i*2);
+      g.save();g.translate(x,y);g.fillStyle='rgba(90,60,90,.75)';g.beginPath();g.moveTo(-k*2.2,-k*fl*.8);g.quadraticCurveTo(-k,-k*.4,0,0);g.quadraticCurveTo(k,-k*.4,k*2.2,-k*fl*.8);
+      g.quadraticCurveTo(k,k*.1,0,k*.3);g.quadraticCurveTo(-k,k*.1,-k*2.2,-k*fl*.8);g.fill();
+      g.beginPath();g.moveTo(k*.2,-k*.05);g.lineTo(k*1.2,-k*.2);g.lineTo(k*.3,k*.2);g.fill();g.beginPath();g.moveTo(k*.3,-k*.1);g.lineTo(-k*.1,-k*.6);g.lineTo(k*.1,-k*.05);g.fill();g.restore();}
+    // jungle hills, ferns and palms
+    const hill=(b,amp,f,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(0,h);for(let x=0;x<=w;x+=8*r)g.lineTo(x,h*b-Math.sin(x/w*Math.PI*f+.3)*h*amp);g.lineTo(w,h);g.closePath();g.fill();};
+    hill(.92,.04,1.8,'rgba(120,180,80,.6)');
+    const palm=(x,y,k,ph)=>{g.strokeStyle='rgba(110,80,50,.85)';g.lineWidth=k*.12;g.lineCap='round';g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+k*.15,y-k*.6,x+k*.05,y-k*1.2);g.stroke();
+      g.strokeStyle='rgba(50,140,60,.9)';g.lineWidth=k*.1;for(let i=0;i<6;i++){const a=-Math.PI/2+(i-2.5)*.55+Math.sin(t/25+ph+i)*.05;
+        g.beginPath();g.moveTo(x+k*.05,y-k*1.2);g.quadraticCurveTo(x+k*.05+Math.cos(a)*k*.5,y-k*1.2+Math.sin(a)*k*.5-k*.1,x+k*.05+Math.cos(a)*k*.85,y-k*1.2+Math.sin(a)*k*.85+k*.25);g.stroke();}};
+    palm(w*.1,h*.95,Math.min(w,h)*.22,0);palm(w*.93,h*.96,Math.min(w,h)*.17,2);
+    // the T-rex walks by now and then
+    {const L=Math.min(w,h)*.25,span=w+L*3,p=(t*1.1*r)%(span*2.2);
+      if(p<span){const x=p-L*1.5,y=h*.93,st=Math.sin(t/3);g.save();g.translate(x,y);g.fillStyle='rgba(70,140,70,.95)';
+        g.strokeStyle='rgba(70,140,70,.95)';g.lineCap='round';g.lineWidth=L*.12;
+        g.beginPath();g.moveTo(-L*.05,-L*.3);g.lineTo(-L*.05+st*L*.12,0);g.stroke();g.beginPath();g.moveTo(L*.12,-L*.3);g.lineTo(L*.12-st*L*.12,0);g.stroke();
+        g.beginPath();g.ellipse(0,-L*.42,L*.32,L*.2,-.15,0,7);g.fill();
+        g.beginPath();g.moveTo(-L*.25,-L*.48);g.quadraticCurveTo(-L*.6,-L*.45,-L*.85,-L*.3+Math.sin(t/5)*L*.04);g.quadraticCurveTo(-L*.6,-L*.35,-L*.25,-L*.32);g.fill();
+        g.beginPath();g.moveTo(L*.15,-L*.55);g.quadraticCurveTo(L*.25,-L*.8,L*.35,-L*.85);g.lineTo(L*.4,-L*.6);g.closePath();g.fill();
+        rr(g,L*.25,-L*.98,L*.38,L*.22,L*.08);g.fill();
+        g.lineWidth=L*.05;g.beginPath();g.moveTo(L*.22,-L*.5);g.lineTo(L*.32,-L*.42);g.stroke();
+        g.fillStyle='#fff';g.beginPath();g.arc(L*.47,-L*.9,L*.035,0,7);g.fill();g.fillStyle='#1b2a18';g.beginPath();g.arc(L*.48,-L*.9,L*.018,0,7);g.fill();
+        g.strokeStyle='rgba(30,70,30,.8)';g.lineWidth=L*.015;g.beginPath();g.moveTo(L*.36,-L*.81);g.lineTo(L*.6,-L*.81);g.stroke();g.restore();}}
+    hill(.985,.02,3,'rgba(80,150,60,.75)');
+    for(let i=0;i<10;i++){const x=w*(i+.3)/10,k=(10+(i*7)%9)*r;g.strokeStyle='rgba(40,120,50,.8)';g.lineWidth=2.2*r;
+      for(let j=-2;j<=2;j++){g.beginPath();g.moveTo(x,h);g.quadraticCurveTo(x+j*k*.4,h-k,x+j*k*.6+Math.sin(t/20+i)*2*r,h-k*1.4);g.stroke();}}
   }
 };
 // Disco: a big mirror ball at the top with a halo, six coloured beams that sweep and flash on the beat,
@@ -1333,7 +1393,7 @@ applyTheme();
 // Disco: the same six colours, but as bright neon versions with a mirror-ball finish
 const DISCO_COL={'#ff5f7e':'#ff2d95','#ff9a3d':'#ff7a00','#ffd84d':'#ffe600','#4fdc8a':'#22f27a','#3fc6ff':'#00d2ff','#a77bff':'#b44dff'};
 function paintThemed(g,s,base){
-  if(themeId!=='disco'){paintBlock(g,s,base);return;}
+  if(themeId!=='disco'){paintBlock(g,s,base);if(FINISH[themeId])FINISH[themeId](g,s,base);return;}
   const col=DISCO_COL[base]||base;paintBlock(g,s,col);
   // a smooth jewel finish: a lighter cut face in the middle, a soft glow and a thin diagonal shine
   g.save();rr(g,2,2,s-4,s-6,s*.2);g.clip();
@@ -1347,6 +1407,30 @@ function paintThemed(g,s,base){
   // a bright edge
   g.strokeStyle=mix(col,.55);g.lineWidth=1.4;rr(g,2.5,2.5,s-5,s-7,s*.2);g.stroke();
 }
+// the finish of the blocks in the new themes: the same colours, a different surface
+const FINISH={
+  // Kersenbloesem: a small blossom in the corner
+  bloesem(g,s){const x=s*.72,y=s*.66,k=s*.1;g.fillStyle='rgba(255,255,255,.9)';
+    for(let i=0;i<5;i++){const a=i*1.2566;g.beginPath();g.ellipse(x+Math.cos(a)*k*.6,y+Math.sin(a)*k*.6,k*.5,k*.34,a,0,7);g.fill();}
+    g.fillStyle='rgba(255,140,180,.95)';g.beginPath();g.arc(x,y,k*.22,0,7);g.fill();},
+  // Winterwonder: a cap of snow on top
+  winter(g,s){g.fillStyle='rgba(255,255,255,.95)';g.beginPath();g.moveTo(s*.1,s*.2);
+    [[.18,.06],[.32,.13],[.46,.05],[.6,.12],[.74,.04],[.9,.14]].forEach(([x,y],i,a)=>g.quadraticCurveTo(s*(x-.05),s*(y-.04),s*x,s*y));
+    g.lineTo(s*.9,s*.2);[[.78,.27],[.62,.22],[.48,.3],[.32,.23],[.18,.28]].forEach(([x,y])=>g.lineTo(s*x,s*y));g.closePath();g.fill();},
+  // Glitter: rainbow shimmer and sparkles
+  glitter(g,s){g.save();rr(g,2,2,s-4,s-6,s*.2);g.clip();const ir=g.createLinearGradient(0,0,s,s);
+    ['rgba(255,120,200,.28)','rgba(255,230,120,.2)','rgba(120,220,255,.28)','rgba(190,140,255,.25)'].forEach((c,i)=>ir.addColorStop(i/3,c));
+    g.fillStyle=ir;g.fillRect(0,0,s,s);g.restore();g.fillStyle='rgba(255,255,255,.95)';
+    [[.68,.3,.09],[.3,.62,.06],[.72,.72,.05],[.48,.45,.035]].forEach(([x,y,k])=>star4(g,s*x,s*y,s*k));},
+  // Racebaan: two racing stripes and a hard shine
+  race(g,s){g.save();rr(g,2,2,s-4,s-6,s*.2);g.clip();g.fillStyle='rgba(255,255,255,.75)';g.fillRect(s*.36,0,s*.09,s);g.fillRect(s*.55,0,s*.09,s);
+    const sh=g.createLinearGradient(0,0,s,s);sh.addColorStop(.25,'rgba(255,255,255,0)');sh.addColorStop(.32,'rgba(255,255,255,.45)');sh.addColorStop(.38,'rgba(255,255,255,0)');
+    g.fillStyle=sh;g.fillRect(0,0,s,s);g.restore();},
+  // Dino's: a pattern of scales
+  dino(g,s){g.save();rr(g,2,2,s-4,s-6,s*.2);g.clip();g.strokeStyle='rgba(40,30,10,.22)';g.lineWidth=Math.max(1,s*.035);
+    for(let j=0;j<4;j++)for(let i=0;i<4;i++){const x=s*(.16+i*.24+(j%2)*.12),y=s*(.3+j*.2);g.beginPath();g.arc(x,y,s*.1,.1*Math.PI,.9*Math.PI);g.stroke();}
+    g.restore();},
+};
 /* ---------- new obstacles ---------- */
 const WATER=sprite(CS,(g,s)=>{const lg=g.createLinearGradient(0,0,0,s);lg.addColorStop(0,'#7fd3e8');lg.addColorStop(1,'#3aa6c9');
   g.fillStyle=lg;rr(g,1,1,s-2,s-2,6);g.fill();g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1.8;g.lineCap='round';

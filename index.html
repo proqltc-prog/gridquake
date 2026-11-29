@@ -1067,12 +1067,12 @@ const MOSS=sprite(CS,(g,s)=>{g.fillStyle='#24813f';rr(g,1.5,2,s-3,s-4,10);g.fill
   for(let i=0;i<20;i++){g.fillStyle=i%3?'#45b865':'#7fdc93';g.beginPath();g.arc(5+rnd()*(s-10),5+rnd()*(s-11),2.6+rnd()*3.6,0,7);g.fill();}
   g.fillStyle='#e9f9ec';[[.3,.35],[.66,.6],[.42,.72]].forEach(([a,b])=>{g.beginPath();g.arc(s*a,s*b,1.6,0,7);g.fill();});});
 /* ---------- themes: all free for everyone ----------
-   Light and Dark are the calm themes: no moving background and no glow with the combo.
-   The lively themes have their own colours, a softly moving background (fx) and a glow that grows
+   Every theme have their own colours, a softly moving background (fx) and a glow that grows
    with the combo (heat). Block colours stay the same everywhere (they matter for colour lines and paint). */
 const THEMES=[
- {id:'vrolijk',name:'Light',icon:'☀️',base:'light',calm:true,meta:'#f1f6fd',vars:{},
-  pal:{bgA:'#ffffff',bgB:'#f5f8fd',frame:'rgba(42,37,80,.08)',cell:'#e9eef7',cellHi:'rgba(42,37,80,.03)',slot:'rgba(255,255,255,.75)',shadow:'rgba(70,90,160,.22)'}},
+ {id:'quake',name:'Gridquake',icon:'🌋',base:'light',fx:'quake',heat:'255,110,40',meta:'#f6ead8',
+  vars:{'--bg':'#f6ead8','--glowA':'#ffd9b0','--glowB':'#f3c9a8','--soft':'#f2e2cc','--line':'#e2c9a8','--surface':'#fffaf3','--panel':'#fffaf3','--panel2':'#fffaf3'},
+  pal:{bgA:'#fffaf4',bgB:'#fbf1e4',frame:'rgba(190,100,40,.3)',cell:'#f1e2cd',cellHi:'rgba(255,255,255,.45)',slot:'rgba(255,255,255,.6)',shadow:'rgba(170,90,40,.28)'}},
  {id:'disco',name:'Disco',icon:'🪩',base:'dark',fx:'disco',heat:'255,40,170',meta:'#1a0b2e',
   vars:{'--bg':'#1a0b2e','--glowA':'#6a1080','--glowB':'#0f4a8e','--panel':'#24113d','--panel2':'#24113d','--surface':'#2a1446','--soft':'#361c58','--line':'#55307e','--accent':'#ffcf3f'},
   pal:{bgA:'#3a1d63',bgB:'#311854',frame:'rgba(255,207,63,.6)',cell:'#45266f',cellHi:'rgba(255,255,255,.06)',slot:'rgba(255,255,255,.06)',shadow:'rgba(255,70,190,.3)'}},
@@ -1094,8 +1094,8 @@ const THEMES=[
  {id:'dino',name:"Dino's",icon:'🦖',base:'light',fx:'dino',heat:'255,110,30',meta:'#e8f3d2',
   vars:{'--bg':'#e8f3d2','--glowA':'#d4ebb0','--glowB':'#ffe0b0','--soft':'#e2efc8','--line':'#c3d9a0','--surface':'#fbfdf5','--panel':'#fbfdf5','--panel2':'#fbfdf5'},
   pal:{bgA:'#fdfef8',bgB:'#f3f9e6',frame:'rgba(90,130,40,.3)',cell:'#e3eed0',cellHi:'rgba(255,255,255,.45)',slot:'rgba(255,255,255,.6)',shadow:'rgba(80,110,40,.28)'}}];
-// new players start with Zonsondergang; a saved choice is kept (the removed Diepzee, Ruimte and Neonnacht become Zonsondergang)
-let themeId=(()=>{let t=store.get('blockers-theme');if(t==='donker')t='disco';if(['diepzee','ruimte','neon'].includes(t))t='zon';return THEMES.some(x=>x.id===t)?t:'zon';})();
+// new players start with Gridquake; a saved choice is kept (the removed Light becomes Gridquake; Diepzee, Ruimte and Neonnacht become Zonsondergang)
+let themeId=(()=>{let t=store.get('blockers-theme');if(t==='donker')t='disco';if(t==='vrolijk')t='quake';if(['diepzee','ruimte','neon'].includes(t))t='zon';return THEMES.some(x=>x.id===t)?t:'quake';})();
 const curTheme=()=>THEMES.find(x=>x.id===themeId)||THEMES[0];
 const dark=()=>curTheme().base==='dark';
 const dcol=c=>c;
@@ -1117,7 +1117,7 @@ function applyTheme(){
 const fx={c:document.getElementById('bgfx'),parts:[],kind:null,heat:0,target:0,last:0,run:false,t:0,shoot:null};
 function fxResize(){const r=Math.min(window.devicePixelRatio||1,2);fx.r=r;fx.c.width=Math.round(innerWidth*r);fx.c.height=Math.round(innerHeight*r);}
 function fxSeed(){
-  const n=fx.kind==='snow'?80:fx.kind==='disco'?70:fx.kind==='glitter'?60:fx.kind==='race'?0:fx.kind==='petals'?40:32,R=Math.random;fx.parts=[];
+  const n=fx.kind==='snow'?80:fx.kind==='disco'?70:fx.kind==='glitter'?60:fx.kind==='race'?0:fx.kind==='petals'?40:fx.kind==='quake'?36:32,R=Math.random;fx.parts=[];
   for(let i=0;i<n;i++)fx.parts.push({x:R(),y:R(),s:R(),p:R()*6.28,v:.3+R()*.7,h:i%3});
 }
 function startFx(){
@@ -1158,6 +1158,12 @@ function fxFrame(ts){
       const x=p.x*w,y=p.y*h,c=['255,90,170','255,200,60','90,200,255','170,110,255','110,220,140'][(p.h+Math.floor(p.p*2))%5];
       g.fillStyle=`rgba(${c},${Math.min(1,.8*a)})`;if(p.s<.25){const k=(4+p.s*8)*r*a;g.beginPath();g.moveTo(x,y+k*.35);g.bezierCurveTo(x-k*.9,y-k*.3,x-k*.4,y-k*.95,x,y-k*.4);
         g.bezierCurveTo(x+k*.4,y-k*.95,x+k*.9,y-k*.3,x,y+k*.35);g.fill();}else star4(g,x,y,(3+p.s*6)*r*a);}
+    else if(fx.kind==='quake'){const q=(t%360)/360;
+      if(q<.07||fx.heat>.3){p.y+=.007*p.v*dt;if(p.y>1.05){p.y=-.05;p.x=Math.random();}
+        const k=(5+p.s*6)*r;g.save();g.translate(p.x*w,p.y*h);g.rotate(t/(8+p.v*6)+p.p);g.fillStyle=COLORS[(p.h+Math.floor(p.p*3))%COLORS.length];
+        g.globalAlpha=.75;rr(g,-k/2,-k/2,k,k,k*.22);g.fill();g.restore();g.globalAlpha=1;}
+      else{p.y-=.0004*p.v*dt;if(p.y<-.05){p.y=1.05;p.x=Math.random();}
+        g.fillStyle='rgba(200,140,80,.35)';g.beginPath();g.arc((p.x+Math.sin(t/50+p.p)*.02)*w,p.y*h,(1+p.s*2)*r,0,7);g.fill();}}
     else if(fx.kind==='dino'){p.y-=.0006*p.v*dt;if(p.y<-.05){p.y=1.05;p.x=Math.random();}
       // pollen and fireflies drifting up
       const a=.4+.6*Math.abs(Math.sin(t/12+p.p));g.fillStyle=p.h?`rgba(255,230,120,${.55*a})`:`rgba(200,240,140,${.5*a})`;g.beginPath();g.arc((p.x+Math.sin(t/50+p.p)*.02)*w,p.y*h,(1.4+p.s*2.4)*r,0,7);g.fill();}
@@ -1166,6 +1172,44 @@ function fxFrame(ts){
 // a scene behind the particles for every lively theme: big, slow shapes that make each theme a place
 const star4=(g,x,y,k)=>{g.beginPath();g.moveTo(x,y-k);g.lineTo(x+k*.2,y-k*.2);g.lineTo(x+k,y);g.lineTo(x+k*.2,y+k*.2);g.lineTo(x,y+k);g.lineTo(x-k*.2,y+k*.2);g.lineTo(x-k,y);g.lineTo(x-k*.2,y-k*.2);g.closePath();g.fill();};
 const SCENE={
+  // Gridquake: a light sandy plain with a grid in the ground and a volcano behind it. About every
+  // 12 seconds a small earthquake: the ground shakes, cracks with glowing lava run through the grid and
+  // loose blocks tumble down. The ground also shakes along with the board, and a big combo makes the volcano erupt.
+  quake(g,w,h,r,t,heat){
+    const per=360,q=(t%per)/per,quaking=q<.07,qa=quaking?Math.sin(q/.07*Math.PI):0;
+    const amp=(qa*6+Math.min(shake,22)*.35+heat*2.5)*r,dx=amp?Math.sin(t*2.7)*amp:0,dy=amp?Math.cos(t*3.3)*amp*.6:0;
+    g.save();g.translate(dx,dy);
+    const sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,'rgba(255,236,205,.55)');sky.addColorStop(.7,'rgba(255,214,170,.35)');sky.addColorStop(1,'rgba(240,200,150,0)');
+    g.fillStyle=sky;g.fillRect(-20*r,-20*r,w+40*r,h+40*r);
+    const hz=h*.84;
+    // the volcano on the horizon with a smoke plume
+    const vx=w*.22,vt=hz-h*.12,vw=w*.55;
+    for(let i=0;i<7;i++){const k=((t*.5+i*34)%240)/240,x=vx+Math.sin(t/35+i)*w*.02+k*w*.12,y=vt-k*h*.3,rad=(12+k*38)*r;
+      g.fillStyle=`rgba(150,130,120,${.3*(1-k)})`;g.beginPath();g.arc(x,y,rad,0,7);g.fill();}
+    const erupt=Math.max(heat>.5?(heat-.5)*2:0,quaking?qa:0);
+    if(erupt>.05){const gl=g.createRadialGradient(vx,vt,0,vx,vt,vw*.35);gl.addColorStop(0,`rgba(255,140,50,${.6*erupt})`);gl.addColorStop(1,'rgba(255,120,40,0)');g.fillStyle=gl;g.fillRect(vx-vw*.35,vt-vw*.35,vw*.7,vw*.7);
+      for(let i=0;i<14;i++){const k=((t*1.2+i*13)%50)/50,dir=i%2?1:-1,x=vx+dir*k*w*(.05+(i%4)*.05),y=vt-Math.sin(k*Math.PI)*h*(.08+erupt*.14)+k*h*.05,rad=(3+i%3*1.5)*r;
+        g.fillStyle=`rgba(255,${120+(i%3)*45},40,${erupt*(1-k)})`;g.beginPath();g.arc(x,y,rad,0,7);g.fill();}}
+    const vg=g.createLinearGradient(0,vt,0,hz);vg.addColorStop(0,'rgba(150,105,85,.75)');vg.addColorStop(1,'rgba(185,135,100,.7)');
+    g.fillStyle=vg;g.beginPath();g.moveTo(vx-vw*.5,hz);g.lineTo(vx-vw*.08,vt);g.lineTo(vx+vw*.08,vt);g.lineTo(vx+vw*.5,hz);g.closePath();g.fill();
+    g.fillStyle=`rgba(255,${130+Math.sin(t/7)*30|0},50,.9)`;g.beginPath();g.ellipse(vx,vt,vw*.08,h*.007,0,0,7);g.fill();
+    // distant mesas
+    g.fillStyle='rgba(225,170,120,.55)';g.beginPath();g.moveTo(w*.45,hz);g.lineTo(w*.5,hz-h*.05);g.lineTo(w*.68,hz-h*.05);g.lineTo(w*.72,hz-h*.02);g.lineTo(w*.86,hz-h*.03);g.lineTo(w*.92,hz);g.closePath();g.fill();
+    // the ground with a grid that runs to the horizon
+    const fl=g.createLinearGradient(0,hz,0,h);fl.addColorStop(0,'rgba(240,205,160,.85)');fl.addColorStop(1,'rgba(226,180,130,.9)');g.fillStyle=fl;g.fillRect(-20*r,hz,w+40*r,h-hz+20*r);
+    g.strokeStyle='rgba(170,110,60,.35)';g.lineWidth=1.3*r;
+    for(let i=1;i<=9;i++){const z=i/9,y=hz+(h-hz)*z*z;g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();}
+    for(let i=-9;i<=9;i++){g.beginPath();g.moveTo(w/2+i*w*.05,hz);g.lineTo(w/2+i*w*.38,h);g.stroke();}
+    // cracks with glowing lava during a quake (and with a big combo)
+    const crack=Math.max(quaking?Math.min(1,q/.03):0,heat>.4?heat:0);
+    if(crack>.02){const rnd=mulberry32((Math.floor(t/per)%7)+3);
+      for(let c=0;c<3;c++){let x=w*(.15+rnd()*.7),y=hz+(h-hz)*(.15+rnd()*.3);const pts=[[x,y]];
+        for(let k=0;k<8;k++){x+=(rnd()-.5)*w*.12;y+=(h-hz)*.1;pts.push([x,y]);}
+        const n=Math.max(1,Math.round(pts.length*crack));
+        [[`rgba(255,120,40,${.35*crack})`,7],[`rgba(80,40,20,.85)`,2.6],[`rgba(255,200,80,${.9*crack})`,1.1]].forEach(([c2,lw])=>{g.strokeStyle=c2;g.lineWidth=lw*r;g.lineJoin='round';g.beginPath();
+          pts.slice(0,n).forEach(([px,py],k)=>k?g.lineTo(px,py):g.moveTo(px,py));g.stroke();});}}
+    g.restore();
+  },
   // Zonsondergang: a big striped sun low on the horizon, soft clouds drifting, hills and birds
   motes(g,w,h,r,t,heat){
     const sx=w*.5,sy=h*.93,R=Math.min(w*.36,h*.2)*(1+heat*.05);
@@ -1409,6 +1453,11 @@ function paintThemed(g,s,base){
 }
 // the finish of the blocks in the new themes: the same colours, a different surface
 const FINISH={
+  // Gridquake: a fine crack with a glowing line of lava in it
+  quake(g,s){g.save();rr(g,2,2,s-4,s-6,s*.2);g.clip();const pts=[[.62,.08],[.55,.3],[.66,.42],[.52,.62],[.6,.78]];
+    [['rgba(255,150,50,.55)',s*.09],['rgba(60,25,10,.55)',s*.04],['rgba(255,210,90,.95)',s*.018]].forEach(([c,lw])=>{g.strokeStyle=c;g.lineWidth=lw;g.lineJoin='round';g.beginPath();
+      pts.forEach(([x,y],k)=>k?g.lineTo(s*x,s*y):g.moveTo(s*x,s*y));g.stroke();});
+    g.restore();},
   // Kersenbloesem: a small blossom in the corner
   bloesem(g,s){const x=s*.72,y=s*.66,k=s*.1;g.fillStyle='rgba(255,255,255,.9)';
     for(let i=0;i<5;i++){const a=i*1.2566;g.beginPath();g.ellipse(x+Math.cos(a)*k*.6,y+Math.sin(a)*k*.6,k*.5,k*.34,a,0,7);g.fill();}

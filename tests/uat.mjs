@@ -427,21 +427,19 @@ async function runAll(){
     return {pass:G().fx.kind==='snow'&&G().fx.target>0.5,detail:'gloed '+G().fx.target.toFixed(2)};
   });
   await t('U47','UAT','Nieuwe thema\'s: elk een eigen achtergrond; een oude keuze Diepzee/Ruimte/Neonnacht wordt Zonsondergang',async()=>{
-    const want={bloesem:'petals',winter:'snow',glitter:'glitter',race:'race',dino:'dino'},got=[];
+    const want={quake:'quake',bloesem:'petals',winter:'snow',glitter:'glitter',race:'race',dino:'dino'},got=[];
     for(let i=0;i<G().THEMES.length;i++){const id=G().THEMES[i].id;if(!want[id])continue;await pickTheme(i);G().startClassic();await wait(250);
       const ok=G().themeId===id&&G().fx.kind===want[id]&&G().fx.run;got.push(id+':'+(ok?'ok':'FOUT'));G().S.over=true;G().show('menu');}
     const ids=G().THEMES.map(t=>t.id).join(','),src=await (await fetch('/index.html')).text();
     const migr=src.includes("if(['diepzee','ruimte','neon'].includes(t))t='zon';");
-    return {pass:got.length===5&&got.every(x=>x.endsWith('ok'))&&ids==='vrolijk,disco,zon,bloesem,winter,glitter,race,dino'&&migr,detail:got.join(' ')+' | '+ids};
+    return {pass:got.length===6&&got.every(x=>x.endsWith('ok'))&&ids==='quake,disco,zon,bloesem,winter,glitter,race,dino'&&migr,detail:got.join(' ')+' | '+ids};
   });
-  await t('N35','negatief','Light: geen bewegende achtergrond en geen gloed bij combo; een oude Dark-keuze wordt Disco',async()=>{
-    const out=[];for(const i of [0]){await pickTheme(i);G().startClassic();await wait(200);const S=G().S;S.combo=6;G().S.combo=6;
-      const ok=G().fx.kind===null;S.over=true;out.push(ok);}
-    await pickTheme(0);G().startClassic();await wait(200);const S=G().S;emptyBoard();for(let c=0;c<7;c++)S.grid[0][c]={color:'#ff5f7e'};S.combo=4;
-    S.tray=[piece([[0,0]]),piece([[0,0]]),piece([[0,0]])];G().place(0,0,7);await wait(400);
-    const calm=G().fx.target===0;S.over=true;G().show('menu');
-    const disco=G().THEMES[1].id==='disco'&&G().THEMES[1].fx==='disco'&&!G().THEMES.some(x=>x.id==='donker');
-    return {pass:out.every(Boolean)&&calm&&disco,detail:''};
+  await t('N35','negatief','Gridquake vervangt Light: eerste thema, licht, startthema; oude keuzes Light en Dark worden Gridquake en Disco',async()=>{
+    const T=G().THEMES,src=await (await fetch('/index.html')).text();
+    const first=T[0].id==='quake'&&T[0].base==='light'&&T[0].fx==='quake'&&!T.some(x=>x.id==='vrolijk'||x.calm);
+    const migr=src.includes("if(t==='vrolijk')t='quake';")&&src.includes("return THEMES.some(x=>x.id===t)?t:'quake';");
+    const disco=T[1].id==='disco'&&T[1].fx==='disco'&&!T.some(x=>x.id==='donker');
+    return {pass:first&&migr&&disco,detail:T.map(x=>x.id).join(',')};
   });
   await t('N36','negatief','Buiten het spel geen gloed (ook niet na een combo)',async()=>{
     await pickTheme(2);G().startClassic();await wait(200);G().fx.target=.8;G().S.over=true;G().show('menu');

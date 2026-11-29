@@ -574,6 +574,11 @@ async function runAll(){
       return {pass:withMeta&&once&&est,detail:seen.map(x=>x.fn+':'+JSON.stringify(x.args)).join(' ')};}
     finally{G().API.call=call;N.db=keep.db;N.player=keep.player;localStorage.removeItem('gq-best-meta');close();G().show('menu');}
   });
+  await t('U43','UAT','Klassement heeft alleen Wereld en Vrienden (geen weekklassement meer)',async()=>{
+    const tabs=[...document.querySelectorAll('#s-lb [role=tab]')].map(b=>b.id);
+    const menu=[...document.querySelectorAll('[data-t]')].some(e=>/week/i.test(e.textContent));
+    return {pass:tabs.join(',')==='t-world,t-friends'&&!$('t-week')&&!menu,detail:tabs.join(',')+(menu?' (menu noemt nog week)':'')};
+  });
   await pickTheme(0);
   localStorage.removeItem('blockers-wallet');
   G().API.call=realCall;

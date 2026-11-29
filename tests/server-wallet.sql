@@ -2,7 +2,7 @@
 -- Run in the Supabase SQL editor (project seed-and-destroy). Everything runs in one block that ends with
 -- an error on purpose: the error message holds the result and the whole block is rolled back, so the
 -- temporary test account and its data never stay in the database.
--- Expected: "SERVERTEST ok=37 fout=0", "NAAMTEST ok=30 fout=0", "LIMIETTEST ok=16 fout=0", "DUELTEST ok=12 fout=0" and "SCORETEST ok=12 fout=0".
+-- Expected: "SERVERTEST ok=37 fout=0", "NAAMTEST ok=30 fout=0", "LIMIETTEST ok=16 fout=0", "DUELTEST ok=12 fout=0" and "SCORETEST ok=13 fout=0".
 -- Note: the setting unverified_ads of gq09 became unverified_until in gq11 (an end date); SERVERTEST sets it for its own run.
 
 do $$
@@ -153,7 +153,8 @@ begin
 end $$;
 
 -- Scores before the username (gq14): kept aside, moved along when the name is chosen, record from the phone.
--- Expected: "SCORETEST ok=12 fout=0".
+-- No weekly leaderboard any more (gq15): scope 'week' is refused and the profile has no week_best.
+-- Expected: "SCORETEST ok=13 fout=0".
 do $$
 declare t uuid := gen_random_uuid(); r jsonb; o text := ''; ok int := 0; bad int := 0; nm text := 'Proef' || substr(md5(random()::text),1,8);
 begin
@@ -165,13 +166,14 @@ begin
   update gridquake.unnamed_scores set created_at = now() - interval '8 days' where player_id = t;
   r := public.gq_submit_score(2500, 20, 60000); if r->>'status'='stored' then ok:=ok+1; else bad:=bad+1; o:=o||' C4'; end if;
   if (select count(*) from gridquake.unnamed_scores where player_id = t) = 2 then ok:=ok+1; else bad:=bad+1; o:=o||' C5'; end if;
-  r := public.gq_register(nm, 'nl'); if r->>'status'='ok' and (r->'profile'->>'best')::int=4000 and (r->'profile'->>'week_best')::int=2500 then ok:=ok+1; else bad:=bad+1; o:=o||' C6'; end if;
+  r := public.gq_register(nm, 'nl'); if r->>'status'='ok' and (r->'profile'->>'best')::int=4000 and not (r->'profile' ? 'week_best') then ok:=ok+1; else bad:=bad+1; o:=o||' C6'; end if;
   if not exists (select 1 from gridquake.unnamed_scores where player_id = t) and (select count(*) from gridquake.scores where player_id = t) = 2 then ok:=ok+1; else bad:=bad+1; o:=o||' C7'; end if;
   r := public.gq_leaderboard('world', 100); if (r->'me'->>'score')::int=4000 then ok:=ok+1; else bad:=bad+1; o:=o||' C8'; end if;
-  r := gridquake.import_best(9000, 50, 30000); if r->>'status'='ok' and (r->'profile'->>'best')::int=9000 and (r->'profile'->>'week_best')::int=2500 then ok:=ok+1; else bad:=bad+1; o:=o||' C9'; end if;
+  r := gridquake.import_best(9000, 50, 30000); if r->>'status'='ok' and (r->'profile'->>'best')::int=9000 then ok:=ok+1; else bad:=bad+1; o:=o||' C9'; end if;
   r := gridquake.import_best(5000, 50, 30000); if (r->'profile'->>'best')::int=9000 then ok:=ok+1; else bad:=bad+1; o:=o||' C10'; end if;
   r := gridquake.import_best(9999999, 1, 30000); if r->>'status'='rejected' then ok:=ok+1; else bad:=bad+1; o:=o||' C11'; end if;
   update gridquake.scores set created_at = now() - interval '1 minute' where player_id = t and created_at > now() - interval '1 hour';
-  r := public.gq_submit_score(3000, 20, 60000); if r->>'status'='accepted' and (r->'profile'->>'week_best')::int=3000 then ok:=ok+1; else bad:=bad+1; o:=o||' C12'; end if;
+  r := public.gq_submit_score(3000, 20, 60000); if r->>'status'='accepted' and (r->'profile'->>'best')::int=9000 then ok:=ok+1; else bad:=bad+1; o:=o||' C12'; end if;
+  begin r := public.gq_leaderboard('week', 10); bad:=bad+1; o:=o||' C13'; exception when sqlstate '22023' then ok:=ok+1; end;
   raise exception 'SCORETEST ok=% fout=% %', ok, bad, o;
 end $$;

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Small icon for push messages: four blocks, white on transparent (Android tints it). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M3,3h8v8h-8z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M13,3h8v8h-8z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M3,13h8v8h-8z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M14,14h6v6h-6z" />
+</vector>

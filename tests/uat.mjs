@@ -155,7 +155,7 @@ async function runAll(){
     return {pass:$('cv').classList.contains('lastmove')&&G().pops.includes('Laatste zet!'),detail:'zetten '+S.movesLeft};
   });
   await t('U14','UAT','Duel: geen hulpbalk',async()=>{
-    G().newGame({mode:'duel',seed:42,duel:{id:null,opp:null,oppName:'',ghost:null,oppScore:null}});await wait(300);
+    G().newGame({mode:'duel',seed:42,duel:{id:null,opp:null,oppName:'',state:'play',them:null}});await wait(300);
     const hidden=$('tools').hidden;G().S.over=true;G().show('menu');return {pass:hidden,detail:''};
   });
   await t('U15','UAT','Engels: nieuwe teksten vertaald',async()=>{
@@ -413,26 +413,33 @@ async function runAll(){
   // ---------------- themes ----------------
   const pickTheme=async i=>{close();$('settings').click();await wait(100);if(!document.querySelector('.themegrid'))[...document.querySelectorAll('.acc-h')].find(h=>h.dataset.sec==='theme').click();
     await wait(100);[...document.querySelectorAll('.themebtn')][i].click();await wait(100);close();};
-  await t('U27','UAT','Thema kiezen: 6 gratis thema\'s, Diepzee geeft eigen kleuren en bewegende achtergrond',async()=>{
+  await t('U27','UAT','Thema kiezen: 8 gratis thema\'s, Kersenbloesem geeft eigen kleuren en bewegende achtergrond',async()=>{
     G().show('menu');$('settings').click();await wait(100);if(!document.querySelector('.themegrid'))[...document.querySelectorAll('.acc-h')].find(h=>h.dataset.sec==='theme').click();await wait(100);
     const names=[...document.querySelectorAll('.themebtn')].map(b=>b.textContent),noPrice=!names.some(n=>/🪙|munt/.test(n)),noCalm=!names.some(n=>/Rustig/.test(n));
     await pickTheme(3);
-    return {pass:names.length===6&&noPrice&&noCalm&&G().themeId==='diepzee'&&document.documentElement.dataset.theme==='dark'&&G().fx.kind==='bubbles'
-      &&getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()==='#062a33'&&localStorage.getItem('blockers-theme')==='diepzee',detail:names.join(', ')};
+    return {pass:names.length===8&&noPrice&&noCalm&&G().themeId==='bloesem'&&document.documentElement.dataset.theme==='light'&&G().fx.kind==='petals'
+      &&getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()==='#fde7ee'&&localStorage.getItem('blockers-theme')==='bloesem'
+      &&!names.some(n=>/Diepzee|Ruimte|Neonnacht/.test(n)),detail:names.join(', ')};
   });
   await t('U28','UAT','Combo laat de achtergrond gloeien in een levendig thema',async()=>{
     await pickTheme(4);setWallet(0,{});G().startClassic();await wait(300);const S=G().S;emptyBoard();
     for(let c=0;c<7;c++)S.grid[0][c]={color:'#ff5f7e'};S.combo=4;S.tray=[piece([[0,0]]),piece([[0,0]]),piece([[0,0]])];G().place(0,0,7);await wait(600);
-    return {pass:G().fx.kind==='stars'&&G().fx.target>0.5,detail:'gloed '+G().fx.target.toFixed(2)};
+    return {pass:G().fx.kind==='snow'&&G().fx.target>0.5,detail:'gloed '+G().fx.target.toFixed(2)};
   });
-  await t('N35','negatief','Light: geen bewegende achtergrond en geen gloed bij combo; een oude Dark-keuze wordt Disco',async()=>{
-    const out=[];for(const i of [0]){await pickTheme(i);G().startClassic();await wait(200);const S=G().S;S.combo=6;G().S.combo=6;
-      const ok=G().fx.kind===null;S.over=true;out.push(ok);}
-    await pickTheme(0);G().startClassic();await wait(200);const S=G().S;emptyBoard();for(let c=0;c<7;c++)S.grid[0][c]={color:'#ff5f7e'};S.combo=4;
-    S.tray=[piece([[0,0]]),piece([[0,0]]),piece([[0,0]])];G().place(0,0,7);await wait(400);
-    const calm=G().fx.target===0;S.over=true;G().show('menu');
-    const disco=G().THEMES[1].id==='disco'&&G().THEMES[1].fx==='disco'&&!G().THEMES.some(x=>x.id==='donker');
-    return {pass:out.every(Boolean)&&calm&&disco,detail:''};
+  await t('U47','UAT','Nieuwe thema\'s: elk een eigen achtergrond; een oude keuze Diepzee/Ruimte/Neonnacht wordt Zonsondergang',async()=>{
+    const want={quake:'quake',bloesem:'petals',winter:'snow',glitter:'glitter',race:'race',dino:'dino'},got=[];
+    for(let i=0;i<G().THEMES.length;i++){const id=G().THEMES[i].id;if(!want[id])continue;await pickTheme(i);G().startClassic();await wait(250);
+      const ok=G().themeId===id&&G().fx.kind===want[id]&&G().fx.run;got.push(id+':'+(ok?'ok':'FOUT'));G().S.over=true;G().show('menu');}
+    const ids=G().THEMES.map(t=>t.id).join(','),src=await (await fetch('/index.html')).text();
+    const migr=src.includes("if(['diepzee','ruimte','neon'].includes(t))t='zon';");
+    return {pass:got.length===6&&got.every(x=>x.endsWith('ok'))&&ids==='quake,disco,zon,bloesem,winter,glitter,race,dino'&&migr,detail:got.join(' ')+' | '+ids};
+  });
+  await t('N35','negatief','Gridquake vervangt Light: eerste thema, licht, startthema; oude keuzes Light en Dark worden Gridquake en Disco',async()=>{
+    const T=G().THEMES,src=await (await fetch('/index.html')).text();
+    const first=T[0].id==='quake'&&T[0].base==='light'&&T[0].fx==='quake'&&!T.some(x=>x.id==='vrolijk'||x.calm);
+    const migr=src.includes("if(t==='vrolijk')t='quake';")&&src.includes("return THEMES.some(x=>x.id===t)?t:'quake';");
+    const disco=T[1].id==='disco'&&T[1].fx==='disco'&&!T.some(x=>x.id==='donker');
+    return {pass:first&&migr&&disco,detail:T.map(x=>x.id).join(',')};
   });
   await t('N36','negatief','Buiten het spel geen gloed (ook niet na een combo)',async()=>{
     await pickTheme(2);G().startClassic();await wait(200);G().fx.target=.8;G().S.over=true;G().show('menu');
@@ -517,18 +524,18 @@ async function runAll(){
     const txt=seen.join(' | ');
     return {pass:seen.length===6&&fit.every(Boolean)&&txt.includes('Combo')&&txt.includes('Hulpjes en munten'),detail:txt};
   });
-  await t('U36','UAT','Duel: een klok van 3:00 in plaats van een zettenteller',async()=>{
-    close();G().playDuel({id:null,seed:42,players:[],r:{}});await wait(400);
-    const lab=$('side-l').textContent,val=$('side').textContent,hidden=$('tools').hidden;G().S.over=true;G().show('menu');
-    return {pass:lab==='Tijd'&&(val==='3:00'||val==='2:59')&&hidden,detail:lab+' '+val};
+  await t('U36','UAT','Duel: een klok van 1:00 in plaats van een zettenteller, geen score van de tegenstander',async()=>{
+    close();G().playDuel({id:null,seed:42,state:'play',opp:'x',oppName:'Rivaal'});await wait(400);
+    const lab=$('side-l').textContent,val=$('side').textContent,hidden=$('tools').hidden,op=$('vs-op').textContent;G().S.over=true;G().show('menu');
+    return {pass:lab==='Tijd'&&(val==='1:00'||val==='0:59')&&hidden&&op==='Rivaal'&&!/\d/.test(op),detail:lab+' '+val+' | '+op};
   });
   await t('U37','UAT','Duel: na de tijd stopt het spel en gaat de score per seconde naar schema gridquake',async()=>{
     const N=G().NET,keep={db:N.db,player:N.player},call=G().API.call,seen=[];
     try{N.db=N.db||{};N.player={...(N.player||{}),nick:'Tester'};G().API.call=async(fn,args,r,schema)=>{seen.push({fn,args,schema});return [];};
-      close();G().playDuel({id:'test-duel',seed:42,players:[],r:{}});await wait(300);const S=G().S;S.score=1230;S.endsAt=Date.now()+1200;
+      close();G().playDuel({id:'test-duel',seed:42,state:'play'});await wait(300);const S=G().S;S.score=1230;S.endsAt=Date.now()+1200;
       await wait(1000);const red=$('side').classList.contains('low');await wait(3200);
-      const sub=seen.find(x=>x.fn==='duel_submit'),p=sub&&sub.args.p_prog;
-      const ok=S.over&&S.timeUp&&red&&sub&&sub.schema==='gridquake'&&p.length===181&&p[180]===1230&&sub.args.p_score===1230;
+      const sub=seen.find(x=>x.fn==='duel60_submit'),p=sub&&sub.args.p_prog;
+      const ok=S.over&&S.timeUp&&red&&sub&&sub.schema==='gridquake'&&p.length===61&&p[60]===1230&&sub.args.p_score===1230;
       return {pass:!!ok,detail:sub?sub.fn+' '+sub.schema+' '+p.length:'geen indiening'};}
     finally{G().API.call=call;N.db=keep.db;N.player=keep.player;close();G().show('menu');}
   });
@@ -578,6 +585,52 @@ async function runAll(){
     const tabs=[...document.querySelectorAll('#s-lb [role=tab]')].map(b=>b.id);
     const menu=[...document.querySelectorAll('[data-t]')].some(e=>/week/i.test(e.textContent));
     return {pass:tabs.join(',')==='t-world,t-friends'&&!$('t-week')&&!menu,detail:tabs.join(',')+(menu?' (menu noemt nog week)':'')};
+  });
+  await t('U44','UAT','Multiplayer: scorebord, actieve duels met annuleren, open uitdaging en historiek',async()=>{
+    const N=G().NET,keep={db:N.db,player:N.player,friends:N.friends,duels:N.duels,hist:N.hist,dstats:N.dstats},call=G().API.call;
+    const exp=new Date(Date.now()+5*3600e3).toISOString(),now=new Date().toISOString(),seen=[];
+    const mine={stats:{played:7,won:4,lost:2,draw:1},
+      active:[{id:'a1',seed:1,mode:'friend',state:'play',opponent:'Rivaal',opponent_id:'f1',mine:false,created_at:now,expires_at:exp},
+              {id:'a2',seed:2,mode:'random',state:'waiting',opponent:null,opponent_id:null,mine:true,my_score:4200,created_at:now,expires_at:exp}],
+      history:[{id:'h1',seed:3,mode:'random',state:'done',opponent:'Verre',opponent_id:'r9',mine:true,my_score:9000,their_score:7000,created_at:now,expires_at:exp},
+               {id:'h2',seed:4,mode:'friend',state:'cancelled',opponent:'Rivaal',opponent_id:'f1',mine:true,my_score:100,created_at:now,expires_at:exp}]};
+    try{N.db=N.db||{};N.player={...(N.player||{}),nick:'Tester',friends:['f1','f2']};N.nicks.f1='Rivaal';N.nicks.f2='Maatje';
+      G().API.call=async(fn)=>{seen.push(fn);return fn==='duel60_mine'?mine:fn==='duel60_cancel'?{status:'ok'}:[];};
+      await G().refreshDuels();G().show('mp');await wait(300);
+      const box=$('mp-body'),txt=box.innerText,nums=[...box.querySelectorAll('.mps b')].map(b=>b.textContent).join(',');
+      const rows=[...box.querySelectorAll('.drow')].map(r=>r.innerText.replace(/\s+/g,' '));
+      const a1=rows.find(r=>r.includes('Rivaal daagt je uit')),a2=rows.find(r=>r.includes('Zoekt tegenstander'));
+      const fr1=rows.find(r=>r.startsWith('Rivaal')),fr2=rows.find(r=>r.startsWith('Maatje'));
+      const ok1=nums==='7,4,2,1'&&a1&&a1.includes('Speel')&&a1.includes('Annuleren')&&a2&&a2.includes('Annuleren')&&!a2.includes('Speel')
+        &&fr1&&fr1.includes('Uitdaging staat open')&&!fr1.includes('Uitdagen')&&fr2&&fr2.includes('Uitdagen')
+        &&txt.includes('Gewonnen · 9.000 – 7.000')&&txt.includes('Geannuleerd · geen winnaar');
+      const cancel=[...box.querySelectorAll('.drow')].find(r=>r.innerText.includes('Zoekt tegenstander')).querySelector('.acts button:last-child');
+      cancel.click();await wait(200);const asked=cardText().includes('Duel annuleren?');
+      [...$('ovcard').querySelectorAll('button')].find(b=>b.textContent==='Duel annuleren').click();await wait(300);
+      return {pass:!!(ok1&&asked&&seen.includes('duel60_cancel')),detail:nums+' | '+rows.join(' / ')};}
+    finally{G().API.call=call;Object.assign(N,keep);close();G().show('menu');}
+  });
+  await t('U45','UAT','Vriend uitdagen terwijl er al een uitdaging openstaat: melding, geen nieuw spel',async()=>{
+    const N=G().NET,keep={db:N.db,player:N.player},call=G().API.call;
+    try{N.db=N.db||{};N.player={...(N.player||{}),nick:'Tester',friends:['f1']};N.nicks.f1='Rivaal';
+      G().API.call=async(fn)=>fn==='duel60_challenge'?{status:'pending',duel:{id:'p1',state:'waiting'}}:fn==='duel60_mine'?{stats:{},active:[],history:[]}:[];
+      G().show('mp');await G().challenge('f1');await wait(200);
+      const txt=cardText().replace(/\s+/g,' '),scr=G().screen;
+      return {pass:txt.includes('Er staat al een uitdaging open met Rivaal')&&scr==='mp',detail:scr+' | '+txt};}
+    finally{G().API.call=call;N.db=keep.db;N.player=keep.player;close();G().show('menu');}
+  });
+  await t('U46','UAT','Duel na afloop: zonder uitslag een vraagteken, met uitslag winst en de score van de tegenstander',async()=>{
+    const N=G().NET,keep={db:N.db,player:N.player},call=G().API.call,exp=new Date(Date.now()+864e5).toISOString();
+    let res={status:'accepted',duel:{id:'d9',seed:5,mode:'random',state:'waiting',mine:true,my_score:5000,expires_at:exp}};
+    try{N.db=N.db||{};N.player={...(N.player||{}),nick:'Tester'};
+      G().API.call=async(fn)=>fn==='duel60_submit'?res:fn==='duel60_mine'?{stats:{},active:[],history:[]}:[];
+      close();G().playDuel({id:'d9',seed:5,state:'play'});await wait(300);G().S.score=5000;G().S.lock=true;G().endGame();await wait(1800);
+      const first=cardText().replace(/\s+/g,' ');
+      res={status:'accepted',duel:{id:'d10',seed:6,mode:'random',state:'done',mine:false,opponent:'Verre',opponent_id:'r9',my_score:5000,their_score:3000,expires_at:exp}};
+      close();G().playDuel({id:'d10',seed:6,state:'play',opp:'r9',oppName:'Verre'});await wait(300);G().S.score=5000;G().S.lock=true;G().endGame();await wait(1800);
+      const won=cardText().replace(/\s+/g,' ');
+      return {pass:first.includes('Score ingediend')&&first.includes('?')&&first.includes('melding')&&won.includes('Gewonnen!')&&won.includes('3.000'),detail:first+' || '+won};}
+    finally{G().API.call=call;N.db=keep.db;N.player=keep.player;close();G().show('menu');}
   });
   await pickTheme(0);
   localStorage.removeItem('blockers-wallet');

@@ -86,6 +86,26 @@ export function setAdMobAppId(manifest, id) {
   return manifest.replace(/(<application[^>]*>)/, `$1\n        <meta-data\n            android:name="com.google.android.gms.ads.APPLICATION_ID"\n            android:value="${id}" />`);
 }
 
+// Push messages (Firebase Cloud Messaging): the small white icon and its colour in the status bar.
+export function setPushIcon(manifest) {
+  if (manifest.includes('default_notification_icon')) return manifest;
+  return manifest.replace(/(<application[^>]*>)/, `$1
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_gridquake" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/ic_launcher_background" />`);
+}
+
+// The Firebase config of the app (google-services.json) is kept outside the repository, next to the
+// upload key. Without it the app builds, but push messages do not work.
+export const GOOGLE_SERVICES = process.env.GQ_GOOGLE_SERVICES || 'C:/Dev/Sleutels/Gridquake/google-services.json';
+function copyGoogleServices(app) {
+  if (existsSync(GOOGLE_SERVICES)) cpSync(GOOGLE_SERVICES, join(app, 'google-services.json'));
+  else console.warn(`! ${GOOGLE_SERVICES} not found: this build has no push messages`);
+}
+
 // Google Play only accepts apps that target this Android API level or newer.
 export const PLAY_TARGET_SDK = 36;
 
@@ -115,7 +135,8 @@ function applySettings(appId, version, release) {
   const app = join(ROOT, 'android', 'app');
   const main = join(app, 'src', 'main');
   edit(join(app, 'build.gradle'), (g) => setTestSigning(setVersion(g, version)));
-  edit(join(main, 'AndroidManifest.xml'), (m) => setScreenFeatures(setAdMobAppId(setPortrait(m), admobAppId(release))));
+  edit(join(main, 'AndroidManifest.xml'), (m) => setPushIcon(setScreenFeatures(setAdMobAppId(setPortrait(m), admobAppId(release)))));
+  copyGoogleServices(app);
   // Full screen: our MainActivity hides the status and navigation bars.
   const activity = join(main, 'java', ...appId.split('.'), 'MainActivity.java');
   writeFileSync(activity, readFileSync(join(ROOT, 'android-assets', 'MainActivity.java'), 'utf8').replace('PACKAGE', appId));

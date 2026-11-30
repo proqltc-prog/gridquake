@@ -632,6 +632,36 @@ async function runAll(){
       return {pass:first.includes('Score ingediend')&&first.includes('?')&&first.includes('melding')&&won.includes('Gewonnen!')&&won.includes('3.000'),detail:first+' || '+won};}
     finally{G().API.call=call;N.db=keep.db;N.player=keep.player;close();G().show('menu');}
   });
+  await t('U48','UAT','GRID-2: steen, lava en tijdbom tellen in zetten; de teller toont hoeveel zetten nog; de tekst noemt het echte aantal',async()=>{
+    close();G().levelIntro(9);await wait(200);const intro=cardText().replace(/\s+/g,' ');close();
+    await G().startLevel(9);await wait(400);close();const S=G().S,lv=S.lvl,every=lv.drop*3;
+    // play single blocks on cells that never make a line, and count the stones that fall
+    emptyBoard();const free=[];for(let r=0;r<8;r+=2)for(let c=0;c<8;c+=2)free.push([r,c]);
+    const stones=()=>{let n=0;for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(S.grid[r][c]&&S.grid[r][c].stone)n++;return n;};
+    const chip=()=>{const g=[...document.querySelectorAll('#goals .goal.warn b')].map(b=>b.textContent);return g[0]||'';};
+    const seen=[];S.moves=0;
+    for(let k=1;k<=every;k++){const [r,c]=free.shift();S.tray=[piece([[0,0]]),piece([[0,0]]),piece([[0,0]])];
+      const before=stones(),rep=G().applyMove(S,0,r,c);
+      seen.push({k,fell:stones()>before||!!(rep.hazard&&rep.hazard.drop)});}
+    const firstAt=seen.find(x=>x.fell);const left=G().hazardIn(S,lv.drop);
+    const ok=intro.includes('Om de '+every+' zetten valt er een steen')&&firstAt&&firstAt.k===every&&seen.filter(x=>x.fell).length===1&&left===every;
+    S.over=true;G().show('menu');
+    return {pass:!!ok,detail:'tekst: '+(intro.match(/Om de \d+ zetten[^.]*\./)||['?'])[0]+' | eerste steen na zet '+(firstAt&&firstAt.k)+' | teller daarna '+left};
+  });
+  await t('U49','UAT','GRID-3: de uitleg van een hulpje blijft staan zolang het gekozen is en verdwijnt daarna',async()=>{
+    setWallet(200,{hamer:2});close();G().startClassic();await wait(300);const hn=$('hint'),base=hn.textContent;
+    await G().toolTap('hamer');await wait(1600);const during=hn.textContent,cls=hn.classList.contains('toolon');
+    await G().toolTap('hamer');await wait(100);const after=hn.textContent;
+    G().S.over=true;G().show('menu');
+    return {pass:during==='Tik op een vakje om het te wissen'&&cls&&after===base,detail:during+' | '+after};
+  });
+  await t('U50','UAT','GRID-4: hulpjes en uitlegtekst passen op het scherm, zonder scrollen',async()=>{
+    const res=[];for(const n of [9,181]){close();await G().startLevel(n);await wait(500);close();await wait(200);
+      const h=$('hint').getBoundingClientRect().bottom,t=$('tools').getBoundingClientRect().bottom;
+      res.push({n,ok:Math.max(h,t)<=innerHeight+1&&document.documentElement.scrollHeight<=innerHeight+1,b:Math.round(Math.max(h,t))});G().S.over=true;}
+    G().show('menu');
+    return {pass:res.every(x=>x.ok),detail:res.map(x=>'L'+x.n+' '+x.b+'/'+innerHeight).join(' ')};
+  });
   await pickTheme(0);
   localStorage.removeItem('blockers-wallet');
   G().API.call=realCall;

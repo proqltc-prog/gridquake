@@ -128,7 +128,8 @@ body.pick #go-camp{animation-delay:.8s}body.pick #go-mp{animation-delay:1.6s}
 /* game screen: score, goals, combo line, helpers and hint are as wide as the board frame (--fw, set in fitCanvas) */
 #s-game>:not(#cv){width:var(--fw,100%);max-width:100%;margin-inline:auto;box-sizing:border-box}
 /* wide, low screen (tablet held sideways): the hint may use the full column so it stays short and leaves room for the board */
-@media (orientation:landscape){#s-game>#hint{width:100%}}
+/* the hint line uses the full width, so a long hint needs few lines and the board can stay big (GRID-4) */
+#s-game>#hint{width:100%}
 /* a low, wide screen during a game: the logo steps aside and the settings button sits in the corner, so the board gets that height */
 @media (orientation:landscape) and (max-height:820px){
   body:has(#s-game:not([hidden])) header{position:fixed;top:10px;right:14px;z-index:5}
@@ -164,6 +165,7 @@ canvas{width:100%;height:auto;display:block;touch-action:none;user-select:none;-
 #cv.lastmove{animation:lastmove 1s ease-in-out infinite}
 @keyframes lastmove{50%{box-shadow:0 0 0 3px #ff4f73,0 0 26px rgba(255,79,115,.7)}}
 .hint{font-size:13px;color:var(--muted);text-align:center;margin:0;text-wrap:balance}
+.hint.toolon{color:var(--accentText);font-weight:800;font-size:14px}
 
 /* lists */
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--soft);padding:4px;border-radius:14px}
@@ -499,6 +501,10 @@ const I18N={"en":{"Campagne":"Campaign","Klassiek":"Classic","Solo spelen tot he
 [["en",{"Jullie spelen 1 minuut met exact dezelfde blokken. Je ziet de score van je tegenstander pas als jullie allebei gespeeld hebben.":"You both play 1 minute with exactly the same blocks. You see your opponent’s score once you have both played.","Gespeeld":"Played","Actieve duels":"Active duels","Historiek":"History","Nog geen afgewerkte duels.":"No finished duels yet.","Nog niet gespeeld":"Not played yet","nog {t}":"{t} left","{n} min":"{n} min","Uitdaging staat open":"Challenge open","Geannuleerd · geen winnaar":"Cancelled · no winner","Verlopen · geen winnaar":"Expired · no winner","Geen tegenstander gevonden":"No opponent found","Duel annuleren?":"Cancel this duel?","Niemand wint dit duel, ook niet wie al gespeeld heeft.":"Nobody wins this duel, not even a player who already played.","Duel annuleren":"Cancel duel","Er staat al een uitdaging open met {x}.":"You already have an open challenge with {x}.","Geen uitslag":"No result","Dit duel is geannuleerd of verlopen. Er is geen winnaar.":"This duel was cancelled or has expired. There is no winner.","{x} speelt dezelfde blokken later. Je krijgt een melding met de uitslag.":"{x} plays the same blocks later. You get a notification with the result.","Zodra een andere speler dezelfde blokken gespeeld heeft, krijg je een melding met de uitslag.":"As soon as another player has played the same blocks, you get a notification with the result.","Multiplayer":"Multiplayer"}],
  ["fr",{"Jullie spelen 1 minuut met exact dezelfde blokken. Je ziet de score van je tegenstander pas als jullie allebei gespeeld hebben.":"Vous jouez 1 minute avec exactement les mêmes blocs. Tu vois le score de ton adversaire quand vous avez joué tous les deux.","Gespeeld":"Joués","Actieve duels":"Duels en cours","Historiek":"Historique","Nog geen afgewerkte duels.":"Pas encore de duel terminé.","Nog niet gespeeld":"Pas encore joué","nog {t}":"encore {t}","{n} min":"{n} min","Uitdaging staat open":"Défi en attente","Geannuleerd · geen winnaar":"Annulé · pas de gagnant","Verlopen · geen winnaar":"Expiré · pas de gagnant","Geen tegenstander gevonden":"Aucun adversaire trouvé","Duel annuleren?":"Annuler ce duel ?","Niemand wint dit duel, ook niet wie al gespeeld heeft.":"Personne ne gagne ce duel, même pas celui qui a déjà joué.","Duel annuleren":"Annuler le duel","Er staat al een uitdaging open met {x}.":"Tu as déjà un défi en attente avec {x}.","Geen uitslag":"Pas de résultat","Dit duel is geannuleerd of verlopen. Er is geen winnaar.":"Ce duel a été annulé ou a expiré. Il n’y a pas de gagnant.","{x} speelt dezelfde blokken later. Je krijgt een melding met de uitslag.":"{x} jouera les mêmes blocs plus tard. Tu recevras une notification avec le résultat.","Zodra een andere speler dezelfde blokken gespeeld heeft, krijg je een melding met de uitslag.":"Dès qu’un autre joueur aura joué les mêmes blocs, tu recevras une notification avec le résultat.","Multiplayer":"Multijoueur"}],
  ["de",{"Jullie spelen 1 minuut met exact dezelfde blokken. Je ziet de score van je tegenstander pas als jullie allebei gespeeld hebben.":"Ihr spielt 1 Minute mit exakt denselben Blöcken. Den Punktestand deines Gegners siehst du erst, wenn ihr beide gespielt habt.","Gespeeld":"Gespielt","Actieve duels":"Laufende Duelle","Historiek":"Verlauf","Nog geen afgewerkte duels.":"Noch keine beendeten Duelle.","Nog niet gespeeld":"Noch nicht gespielt","nog {t}":"noch {t}","{n} min":"{n} Min.","Uitdaging staat open":"Herausforderung offen","Geannuleerd · geen winnaar":"Abgebrochen · kein Gewinner","Verlopen · geen winnaar":"Abgelaufen · kein Gewinner","Geen tegenstander gevonden":"Kein Gegner gefunden","Duel annuleren?":"Duell abbrechen?","Niemand wint dit duel, ook niet wie al gespeeld heeft.":"Niemand gewinnt dieses Duell, auch nicht, wer schon gespielt hat.","Duel annuleren":"Duell abbrechen","Er staat al een uitdaging open met {x}.":"Du hast schon eine offene Herausforderung mit {x}.","Geen uitslag":"Kein Ergebnis","Dit duel is geannuleerd of verlopen. Er is geen winnaar.":"Dieses Duell wurde abgebrochen oder ist abgelaufen. Es gibt keinen Gewinner.","{x} speelt dezelfde blokken later. Je krijgt een melding met de uitslag.":"{x} spielt dieselben Blöcke später. Du bekommst eine Mitteilung mit dem Ergebnis.","Zodra een andere speler dezelfde blokken gespeeld heeft, krijg je een melding met de uitslag.":"Sobald ein anderer Spieler dieselben Blöcke gespielt hat, bekommst du eine Mitteilung mit dem Ergebnis.","Multiplayer":"Mehrspieler"}]].forEach(([l,o])=>Object.assign(I18N[l],o));
+// texts for hazards counted in moves (GRID-2)
+[["en",{"Om de {n} zetten komt er een lavarij bij.":"Every {n} moves a lava row is added.","Om de {n} zetten landt er een nieuwe tijdbom.":"Every {n} moves a new time bomb lands.","Om de {n} zetten valt er een steen.":"Every {n} moves a stone falls.","Zetten tot de volgende steen":"Moves until the next stone","Zetten tot de volgende tijdbom":"Moves until the next time bomb","Breek stenen met lijnen of explosies. Het getal toont hoeveel treffers nog nodig zijn.":"Break stones with lines or explosions. The number shows how many hits are still needed.","Om de paar zetten schuift er onderaan lava in en duwt alles omhoog. Raakt de lava de bovenkant, dan verlies je.":"Every few moves lava slides in at the bottom and pushes everything up. If the lava reaches the top, you lose."}],
+ ["fr",{"Om de {n} zetten komt er een lavarij bij.":"Tous les {n} coups, une ligne de lave s’ajoute.","Om de {n} zetten landt er een nieuwe tijdbom.":"Tous les {n} coups, une nouvelle bombe atterrit.","Om de {n} zetten valt er een steen.":"Tous les {n} coups, une pierre tombe.","Zetten tot de volgende steen":"Coups avant la prochaine pierre","Zetten tot de volgende tijdbom":"Coups avant la prochaine bombe","Breek stenen met lijnen of explosies. Het getal toont hoeveel treffers nog nodig zijn.":"Casse les pierres avec des lignes ou des explosions. Le nombre indique combien de coups il faut encore.","Om de paar zetten schuift er onderaan lava in en duwt alles omhoog. Raakt de lava de bovenkant, dan verlies je.":"Tous les quelques coups, la lave arrive par le bas et pousse tout vers le haut. Si la lave atteint le haut, tu perds."}],
+ ["de",{"Om de {n} zetten komt er een lavarij bij.":"Alle {n} Züge kommt eine Lavareihe dazu.","Om de {n} zetten landt er een nieuwe tijdbom.":"Alle {n} Züge landet eine neue Zeitbombe.","Om de {n} zetten valt er een steen.":"Alle {n} Züge fällt ein Stein.","Zetten tot de volgende steen":"Züge bis zum nächsten Stein","Zetten tot de volgende tijdbom":"Züge bis zur nächsten Zeitbombe","Breek stenen met lijnen of explosies. Het getal toont hoeveel treffers nog nodig zijn.":"Zerbrich Steine mit Linien oder Explosionen. Die Zahl zeigt, wie viele Treffer noch nötig sind.","Om de paar zetten schuift er onderaan lava in en duwt alles omhoog. Raakt de lava de bovenkant, dan verlies je.":"Alle paar Züge schiebt sich unten Lava herein und drückt alles nach oben. Erreicht die Lava den oberen Rand, verlierst du."}]].forEach(([l,o])=>Object.assign(I18N[l],o));
 const LANGS=[['nl','Nederlands'],['en','English'],['fr','Français'],['de','Deutsch']];
 let LANG=(()=>{try{const v=localStorage.getItem('blockers-lang');if(v)return v;}catch(e){}
   const n=((navigator.languages&&navigator.languages[0])||navigator.language||'en').slice(0,2).toLowerCase();return ['nl','fr','de'].includes(n)?n:'en';})();
@@ -532,7 +538,7 @@ SHAPES.push(rect(3,3),rect(2,3),rect(3,2));
 /* ---------- campaign: 11 maps of 20 levels ---------- */
 const MAPS=[
  {name:'Steengroeve',ob:'stones',color:'#ff8a3d',bg:['#ffe9d6','#ffd9bd'],
-  tip:'Stenen vallen om de paar beurten op het bord. Het getal toont hoeveel keer een lijn of explosie hem nog moet raken.',
+  tip:'Breek stenen met lijnen of explosies. Het getal toont hoeveel treffers nog nodig zijn.',
   tips:['Een lijn door een steen telt als een treffer. Twee lijnen tegelijk raken hem twee keer.','Een bom of raket naast een steen breekt hem sneller.','Hou plaats vrij: stenen vallen alleen op lege vakjes.']},
  {name:'IJsvlakte',ob:'ice',color:'#2fb4f0',bg:['#e2f5ff','#cbeafc'],
   tip:'IJs ligt onder een vakje. Leg er een blok op en wis die lijn om het ijs te breken.',
@@ -556,7 +562,7 @@ const MAPS=[
   tip:'Wis een sleutel met een lijn om hem op te rapen. Een lijn door een kist opent hem als je een sleutel hebt.',
   tips:['Raap eerst sleutels op, open daarna de kisten.','Sleutels zitten soms in de blokken onderaan: leg ze slim.','Eén lijn door twee kisten opent ze allebei, als je genoeg sleutels hebt.']},
  {name:'Vulkaan',ob:'lava',color:'#ff5a36',bg:['#ffe4dc','#ffcfc0'],
-  tip:'Om de paar beurten schuift er onderaan een rij lava in en duwt alles omhoog. Blokken bovenaan vallen van het bord. Raakt de lava de bovenkant, dan verlies je.',
+  tip:'Om de paar zetten schuift er onderaan lava in en duwt alles omhoog. Raakt de lava de bovenkant, dan verlies je.',
   tips:['Vul het gat in een lavarij om hem te wissen.','Hou de bovenste rijen leeg: daar duwt de lava naartoe.','Het getal boven het bord toont wanneer de volgende lavarij komt.']},
  {name:'Kristalmijn',ob:'crystals',color:'#7a5cff',bg:['#ece8ff','#ddd5ff'],
   tip:'Kristallen zakken naar beneden zodra er onder hen plaats vrijkomt. Breng ze naar de onderste rij om ze te verzamelen.',
@@ -803,12 +809,23 @@ function keysNeeded(st){
   const onBoard=countIf(st,x=>x&&x.key),inTray=st.tray.filter(p=>p&&p.key!=null).length;
   return chests-st.keys-onBoard-inTray;
 }
+// Campaign hazards, counted in moves: a level's drop/lava/bombDrop of n means every 3n moves
+// (the same pace as the old "every n sets of blocks", which players read as n moves).
+const hazardEvery=n=>n*3;
+function hazardIn(st,n){const I=hazardEvery(n);return I-(st.moves%I);}
+function hazardsG(st){
+  const lv=st.lvl;if(!lv||st.mode==='tut'||!st.moves)return null;
+  const out={drop:null,bomb:null,lava:null,key:-1,bonus:-1},hit=k=>k&&st.moves%hazardEvery(k)===0;let any=false;
+  if(hit(lv.lava)){out.lava=lavaRise(st);any=true;if(st.overflow)return out;}
+  if(hit(lv.drop)){out.drop=dropStone(st);any=true;}
+  if(hit(lv.bombDrop)){out.bomb=dropBomb(st);any=true;}
+  return any?out:null;
+}
 function refillG(st,noStone){
   st.rounds++;const out={drop:null,bonus:-1,bomb:null,lava:null,key:-1};
-  const lv=st.lvl,every=lv?lv.drop:3;
-  if(lv&&lv.lava&&st.rounds>1&&(st.rounds-1)%lv.lava===0){out.lava=lavaRise(st);if(st.overflow)return out;}
+  // Classic: a stone after every 3 sets. In the campaign stones, lava and time bombs come per move (hazardsG).
+  const lv=st.lvl,every=lv?0:3;
   if(!noStone&&every&&st.rounds>1&&(st.rounds-1)%every===0)out.drop=dropStone(st);
-  if(lv&&lv.bombDrop&&st.rounds>1&&(st.rounds-1)%lv.bombDrop===0)out.bomb=dropBomb(st);
   if(st.mode==='duel')st.tray=[newPiece(st),newPiece(st),newPiece(st)];
   else{
     // fair generator: prefer sets that fit, and on a crowded board one that can finish a line
@@ -949,7 +966,8 @@ function applyMove(st,idx,r,c){
   if(st.lvl&&st.lvl.crystals){rep.crystals=dropCrystals(st);
     if(rep.crystals&&rep.crystals.got.length){const g=rep.crystals.got.length*CRYSTAL_PTS*PTS;st.score+=g;rep.gain+=g;}}
   st.tray[idx]=null;st.moves++;
-  if(!st.boom&&st.mode!=='tut'&&st.tray.every(x=>!x))rep.refill=refillG(st);
+  if(!st.boom)rep.hazard=hazardsG(st);
+  if(!st.boom&&!st.overflow&&st.mode!=='tut'&&st.tray.every(x=>!x))rep.refill=refillG(st);
   if(st.lvl&&st.lvl.moss&&st.moves%st.lvl.moss===0)rep.moss=spreadMoss(st);
   return rep;
 }
@@ -1578,13 +1596,15 @@ const buzz=ms=>{if(!vibrate)return;try{navigator.vibrate&&navigator.vibrate(ms)}
 let screen='menu';
 function fitCanvas(){
   if(screen!=='game')return;cv.style.width='';
-  // the helper row under the blocks must stay on the screen: its height is taken off the room for the board.
-  // On a wide screen (tablet or foldable held sideways) the hint line under it must fit too; phones keep the bigger board.
-  const tb=$('tools'),hn=$('hint'),wide=innerWidth>innerHeight;
-  const below=(tb.hidden?0:tb.offsetHeight+6)+(wide&&!hn.hidden&&hn.offsetHeight?hn.offsetHeight+18:0);
+  // the helper row and the hint line under the blocks must stay on the screen (no scrolling, GRID-4):
+  // their height is taken off the room for the board, on phones too.
+  const tb=$('tools'),hn=$('hint');
+  const below=(tb.hidden?0:tb.offsetHeight+6)+(!hn.hidden&&hn.offsetHeight?hn.offsetHeight+18:0);
   const top=cv.getBoundingClientRect().top+scrollY,room=(innerHeight-top-10-below)*W/H,full=cv.parentElement.clientWidth;
-  const cw=Math.max(200,Math.min(full,room));cv.style.width=cw+'px';
-  $('s-game').style.setProperty('--fw',(cw*FRAME/W).toFixed(1)+'px');
+  let cw=Math.max(200,Math.min(full,room));
+  const apply=()=>{cv.style.width=cw+'px';$('s-game').style.setProperty('--fw',(cw*FRAME/W).toFixed(1)+'px');};apply();
+  const over=document.documentElement.scrollHeight-innerHeight;
+  if(over>0&&cw>200){cw=Math.max(200,cw-Math.ceil(over*W/H)-1);apply();}
 }
 addEventListener('resize',()=>requestAnimationFrame(fitCanvas));
 function show(name){screen=name;document.body.classList.toggle('on-menu',name==='menu');['menu','game','mp','lb','camp'].forEach(s=>$('s-'+s).hidden=s!==name);
@@ -1607,17 +1627,18 @@ function newGame(opt){
     movesLeft:opt.lvl?opt.lvl.moves:0,timeLeft:opt.lvl?opt.lvl.time*1000:0,clockOn:false,prog:[],gameId:Date.now().toString(36)+Math.random().toString(36).slice(2,8),cont:false,cont2:false,over:false,lock:false,started:Date.now(),
     best:opt.mode==='classic'?Math.max(localBest(),NET.player?.best||0):0,recordHit:false});
   S.bestStart=S.best;S.shown=0;disp=0;parts=[];pops=[];dying=[];effects=[];shake=0;flash=0;
-  $('score').textContent='0';$('score').classList.remove('bump');$('tutbox').hidden=true;$('hint').hidden=false;document.querySelector('#s-game .meter').hidden=false;
+  $('score').textContent='0';$('score').classList.remove('bump');$('tutbox').hidden=true;$('hint').hidden=false;$('hint').classList.remove('toolon');document.querySelector('#s-game .meter').hidden=false;
   const T=now();for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(S.grid[r][c])S.born[r][c]=T+(r+c)*35;
   refillFx(refillG(S));
   if(S.mode==='camp'&&trayStuck(S))rerollTray(S);
-  hud();show('game');renderTools();fitCanvas();requestAnimationFrame(fitCanvas);
+  // the hint text first, so the board is sized with the real hint line under it (GRID-4)
   $('hint').textContent=S.mode==='duel'?tx('Exact hetzelfde spel: jullie krijgen dezelfde blokken, bonussen en stenen. Na 1 minuut volgt de finale.')
     :S.mode==='camp'?tx(MAPS[S.lvl.m].tip)
     :tx('Maak rijen en kolommen vol. Wis je lijnen na elkaar, dan groeit je combo.');
+  hud();show('game');renderTools();fitCanvas();requestAnimationFrame(fitCanvas);
 }
-function refillFx(out){
-  S.trayT=now();
+function refillFx(out,tray=true){
+  if(tray)S.trayT=now();
   if(!out)return;
   if(out.lava&&out.lava.rise){const T=now();for(let r=0;r<N;r++)for(let c=0;c<N;c++)S.born[r][c]=T+(N-r)*30;
     if(!reduced)shake=12;sfx.drop();buzz(50);pop(tx('Lava stijgt!'),W/2,PAD+BOARD-10,'info','#ff5a36');
@@ -1720,6 +1741,7 @@ function place(idx,r,c){
   if(S.mode!=='classic')S.movesLeft--;
   if(S.mode==='camp'&&S.lvl.time)S.clockOn=true; // the clock of a time level starts with the first move
   if(S.mode==='camp'&&S.lvl.moves&&S.movesLeft===1&&!levelWon(S)){const G=S;setTimeout(()=>{if(G!==S||S.over)return;pop(tx('Laatste zet!'),W/2,PAD+BOARD*.5,'callout');sfx.warn();buzz([30,60,30]);},Math.max(300,endT-now()));}
+  if(rep.hazard)refillFx(rep.hazard,false);
   if(rep.refill)refillFx(rep.refill);
   if(rep.painted&&rep.painted.length){const [a,b]=rep.painted[0];pop(tx('Geschilderd!'),PAD+b*CS+CS/2,PAD+a*CS-6,'info',mix(dcol(p.color),-.2));sfx.make();}
   if(rep.moss&&rep.moss.length){const t=Math.max(now(),endT-150);rep.moss.forEach(([a,b])=>S.born[a][b]=t);
@@ -1891,7 +1913,7 @@ const OBICON={stones:{t:'stones'},ice:{t:'ice'},locks:{t:'locks'},moss:{t:'moss'
 function obIcon(m,size){const ob=MAPS[m].ob;if(ob==='holes'){const c=el('canvas');c.width=c.height=size*2;c.style.width=c.style.height=size+'px';
   const x=c.getContext('2d');x.scale(size*2/CS,size*2/CS);x.drawImage(WATER,0,0,CS,CS);return c;}return goalIcon(OBICON[ob],size);}
 // moves until the next lava row, for the counter above the board
-function lavaIn(st){const L=st.lvl&&st.lvl.lava;if(!L)return 0;const placed=3-st.tray.filter(Boolean).length,toGo=L-((st.rounds-1)%L);return Math.max(1,toGo*3-placed);}
+function lavaIn(st){const L=st.lvl&&st.lvl.lava;return L?hazardIn(st,L):0;}
 function renderGoals(){
   const box=$('goals');
   if(!S||S.mode!=='camp'){box.hidden=true;return;}
@@ -1900,6 +1922,10 @@ function renderGoals(){
     d.title=goalText(g,S.lvl);d.append(goalIcon(g),el('b',null,left===0?'✓':String(left)));return d;});
   if(S.lvl.lava){const n=lavaIn(S),d=el('div','goal warn'+(n<=3?' hot':''));d.title=tx('Zetten tot de volgende lavarij');
     d.append(goalIcon({t:'lava'}),el('b',null,'↑'+n));chips.push(d);}
+  if(S.lvl.drop){const n=hazardIn(S,S.lvl.drop),d=el('div','goal warn'+(n<=2?' hot':''));d.title=tx('Zetten tot de volgende steen');
+    d.append(goalIcon({t:'stones'}),el('b',null,'↓'+n));chips.push(d);}
+  if(S.lvl.bombDrop){const n=hazardIn(S,S.lvl.bombDrop),d=el('div','goal warn'+(n<=2?' hot':''));d.title=tx('Zetten tot de volgende tijdbom');
+    d.append(goalIcon({t:'bombs'}),el('b',null,'↓'+n));chips.push(d);}
   if(S.lvl.keys){const d=el('div','goal');d.title=tx('Sleutels');d.append(keyIcon(26),el('b',null,String(S.keys)));chips.push(d);}
   box.replaceChildren(...chips);
 }
@@ -1980,8 +2006,8 @@ function levelIntro(n){
   nodes.push(list,lim);
   if(lv.time)nodes.push(el('p','note lvrule',tx('De klok start bij je eerste zet.')));
   if(lv.intro){const ob=el('div','tipbox obbox');ob.append(obIcon(lv.m,28),el('span',null,tx(mp.tip)));nodes.push(ob);}
-  const rule=lv.lava?tx('Om de {n} beurten komt er een lavarij bij.',{n:lv.lava}):lv.bombDrop?tx('Om de {n} beurten landt er een nieuwe tijdbom.',{n:lv.bombDrop})
-    :lv.drop?tx('Om de {n} beurten valt er een steen.',{n:lv.drop}):'';
+  const rule=lv.lava?tx('Om de {n} zetten komt er een lavarij bij.',{n:hazardEvery(lv.lava)}):lv.bombDrop?tx('Om de {n} zetten landt er een nieuwe tijdbom.',{n:hazardEvery(lv.bombDrop)})
+    :lv.drop?tx('Om de {n} zetten valt er een steen.',{n:hazardEvery(lv.drop)}):'';
   if(rule)nodes.push(el('p','note lvrule',rule));
   if(CAMP.s[n])nodes.push(starRow(CAMP.s[n],'stars-mid'));
   // boosters before the level: the player picks which ones to use; a win streak of 3 gives a free Start-Rocket
@@ -2885,7 +2911,12 @@ function renderTools(gift){
   box.replaceChildren(...TOOLS.map(k=>{const it=ITEMS[k],f=freeR(k),n=have(k)+f,ok=n>0&&toolUsable(k),b=el('button','tool'+(ok?'':' empty')+(S.tool===k?' on':'')+(f?' free':'')+(f&&gift?' gift':''));
     b.disabled=!ok;b.append(el('span','ti',it.ico),el('span','tl',tx(TOOLNAME[k])),el('span','tn',!WAL.ok&&!f?'–':String(n)));
     b.setAttribute('aria-label',tx(it.name)+': '+n);b.title=f?tx('{n} gratis voor dit spel',{n:f}):tx(it.x);b.onclick=()=>toolTap(k);return b;}));
+  // while a helper is chosen its instruction stays in the hint line; afterwards the normal hint comes back
+  const hn=$('hint'),msg=S.tool&&TOOLHINT[S.tool];
+  if(!hn.classList.contains('toolon'))S.hintBase=hn.textContent;
+  hn.textContent=msg?tx(msg):(S.hintBase??hn.textContent);hn.classList.toggle('toolon',!!msg);
 }
+const TOOLHINT={hamer:'Tik op een vakje om het te wissen',raket:'Tik op een leeg vakje voor je Raket',draai:'Tik op een blok in je lade'};
 async function toolTap(k){
   if(!S||S.over||S.lock||!ov.hidden||WAL.busy)return;audio();
   if(!freeR(k)){
@@ -2894,7 +2925,7 @@ async function toolTap(k){
   }
   if(k==='dobbel'){if(!await useOnBoard(k))return;S.tool=null;rerollLeft();sfx.make();buzz(20);pop(tx('Nieuwe blokken!'),W/2,TRAY_Y-8,'info','#e07c00',20);renderTools();return;}
   S.tool=S.tool===k?null:k;renderTools();
-  if(S.tool)pop(tx(k==='hamer'?'Tik op een vakje om het te wissen':k==='raket'?'Tik op een leeg vakje voor je Raket':'Tik op een blok in je lade'),W/2,k==='draai'?TRAY_Y-8:PAD+BOARD/2,'info','#e07c00',17);
+  if(S.tool)pop(tx(TOOLHINT[k]),W/2,k==='draai'?TRAY_Y-8:PAD+BOARD/2,'info','#e07c00',17);
 }
 // a Raket from the shop: the player puts it on an empty cell; it goes off when a line through it is cleared
 async function placeRocket(r,c){
@@ -2919,7 +2950,7 @@ async function rotatePiece(i){
 }
 async function hammer(r,c){
   const x=S.grid[r][c];if(!x||x.hole||x.chest||x.crystal){sfx.warn();return;}
-  if(!await useOnBoard('hamer')||S.grid[r][c]!==x)return;S.tool=null;
+  if(!await useOnBoard('hamer')||S.grid[r][c]!==x)return;S.tool=null;renderTools();
   const T=now(),cx=PAD+c*CS+CS/2,cy=PAD+r*CS+CS/2,res=resolveG(S,[{a:r,b:c}]);
   let end=animateEvents(res,T,cx,cy),gain=(res.detScore+res.broken*50)*PTS;
   if(S.lvl&&S.lvl.crystals){const cr=dropCrystals(S);if(cr){gain+=cr.got.length*CRYSTAL_PTS*PTS;end=crystalFx(cr,end-150);}}
@@ -3287,7 +3318,7 @@ applyStatic();
 // Test hook for automated tests: only in a desktop browser on this computer with ?test=1, never in the app.
 if(!inApp()&&['localhost','127.0.0.1'].includes(location.hostname)&&/[?&]test=1\b/.test(location.search))
   window.GQ={get S(){return S;},set S(v){S=v;},WAL,CAMP,NET,ITEMS,N,COLORS,fitsAny,place,hammer,rotatePiece,toolTap,rerollLeft,endGame,loseLevel,winLevel,finishLevel,
-    startLevel,startRocket,levelIntro,playDuel,renderMP,challenge,refreshDuels,startClassic,newGame,shopCard,wheelCard,show,renderTools,renderCamp,makeLevel,levelWon,goalLeft,newBlocks,applyMove,API,nickOk,fx,THEMES,get themeId(){return themeId;},get PAL(){return PAL;},placeRocket,syncWallet,applyWallet,syncBest,earnLevel,earnClassic,useItem,coinVideo,claimAd,renderCoins,resolveG,setLang,
+    startLevel,startRocket,levelIntro,playDuel,renderMP,challenge,refreshDuels,hazardIn,fitCanvas,startClassic,newGame,shopCard,wheelCard,show,renderTools,renderCamp,makeLevel,levelWon,goalLeft,newBlocks,applyMove,API,nickOk,fx,THEMES,get themeId(){return themeId;},get PAL(){return PAL;},placeRocket,syncWallet,applyWallet,syncBest,earnLevel,earnClassic,useItem,coinVideo,claimAd,renderCoins,resolveG,setLang,
     get screen(){return screen;},get ov(){return !ov.hidden;},get pops(){return pops.map(p=>p.t);}};
 renderMenu();requestAnimationFrame(frame);
 onboarding();

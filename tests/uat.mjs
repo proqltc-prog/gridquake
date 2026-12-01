@@ -662,6 +662,18 @@ async function runAll(){
     const end=(document.querySelector('#ovcard .coinline')||{}).textContent||'';cardBtn('Menu').click();await wait(300);
     return {pass:first.includes('+24 ')&&end.includes('+72 ')&&wallet().c===72,detail:first+' | '+end+' | portemonnee '+wallet().c};
   });
+  await t('U52','UAT','Naam bij de start: één keer vragen met Later; wie al een naam heeft, ziet het niet',async()=>{
+    const N=G().NET,keep={db:N.db,player:N.player},ls=localStorage.getItem('gq-name-asked');let r={};
+    try{close();N.db=N.db||{};N.player={best:0};localStorage.removeItem('gq-name-asked');
+      let done=0;G().askNameOnce(()=>done++);await wait(400);const h=(document.querySelector('#ovcard h2')||{}).textContent,later=cardBtn('Later');
+      later.click();await wait(200);const after1=done;
+      G().askNameOnce(()=>done++);await wait(300);const again=done===2&&document.getElementById('ov').hidden;
+      localStorage.removeItem('gq-name-asked');N.player={nick:'Tester',best:0};G().askNameOnce(()=>done++);await wait(300);
+      const named=done===3&&document.getElementById('ov').hidden&&localStorage.getItem('gq-name-asked')==='1';
+      r={pass:h==='Kies een gebruikersnaam'&&!!later&&after1===1&&again&&named,detail:h+' | later '+after1+' | opnieuw '+again+' | met naam '+named};
+    }finally{N.db=keep.db;N.player=keep.player;if(ls==null)localStorage.removeItem('gq-name-asked');else localStorage.setItem('gq-name-asked',ls);close();}
+    return r;
+  });
   await t('U50','UAT','GRID-4: hulpjes en uitlegtekst passen op het scherm, zonder scrollen',async()=>{
     const res=[];for(const n of [9,181]){close();await G().startLevel(n);await wait(500);close();await wait(200);
       const h=$('hint').getBoundingClientRect().bottom,t=$('tools').getBoundingClientRect().bottom;

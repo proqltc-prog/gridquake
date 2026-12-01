@@ -2334,8 +2334,9 @@ function endGame(){
     sfx.over();buzz([60,60,120]);renderTools();
     saveScore(S.score);
     const big=el('div','big','0');countUp(big,S.score);
-    // coins for this game, paid by the server (a rescued game only pays the extra part)
-    const G=S,er=await earnClassic(S.gameId,S.score),coins=er?er.gain:0;
+    // coins for this game, paid by the server (a rescued game only pays the extra part);
+    // the card shows the total of the whole game, including parts paid at an earlier game over
+    const G=S,er=await earnClassic(S.gameId,S.score);if(er)G.coinsGot=(G.coinsGot||0)+er.gain;const coins=G.coinsGot||0;
     if(G!==S||screen!=='game')return; // the player left during the server call
     const nodes=[el('h2',null,S.recordHit?tx('Nieuw record!'):tx('Geen plek meer')),big,el('p',null,tx('Je record: {n}',{n:fmt(S.best)}))];
     if(coins>0)nodes.push(el('p','coinline',tx('+{n} munten',{n:coins})+' 🪙'));else if(!er)nodes.push(el('p','coinline',tx('Geen verbinding: geen munten')));

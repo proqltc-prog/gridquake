@@ -37,7 +37,7 @@ async function fake(name,a={}){F.calls.push(name);if(F.delay)await wait(F.delay)
     else if(Date.now()-F.replayAt>60e3){gain=3;F.replayAt=Date.now();}
     if(paid&&a.p_level%3===0&&!F.chests[a.p_level]){chest={c:40};gain+=40;F.chests[a.p_level]=true;}F.coins+=gain;return {status:st,gain,chest,wallet:fj()};}
   if(name==='earn_classic'){const same=F.cg===a.p_game;if(!same&&Date.now()-F.classicAt<60e3)return {status:'limit',gain:0,wallet:fj()};
-    const tot=Math.min(30,Math.floor(a.p_score/1500)),gain=Math.max(0,tot-(same?F.cp:0));
+    const tot=Math.floor(a.p_score/1000),gain=Math.max(0,tot-(same?F.cp:0));
     F.coins+=gain;F.cp=same?Math.max(F.cp,tot):tot;if(!same)F.classicAt=Date.now();F.cg=a.p_game;return {status:'ok',gain,wallet:fj()};}
   throw new Error('unknown '+name);}
 let realCall=null;
@@ -121,7 +121,7 @@ async function runAll(){
     const heartOff=cardBtn('hartje').disabled,noRecordMsg=!txt.includes('tot je record');
     cardBtn('bekijk reclame').click();await wait(4600);const resumed=!S.over&&S.adUsed===true&&S.tray.filter(Boolean).length===3;
     gameOverBoard(S);S.over=false;G().endGame();await wait(1200);const vid=cardBtn('Filmpje al gebruikt');
-    return {pass:four&&heartOff&&noRecordMsg&&txt.includes('+3 munten')&&resumed&&!!vid&&vid.disabled,detail:btns.join(' | ')};
+    return {pass:four&&heartOff&&noRecordMsg&&txt.includes('+4 munten')&&resumed&&!!vid&&vid.disabled,detail:btns.join(' | ')};
   });
   await t('U9','UAT','Level-start met Start-Raket',async()=>{
     setWallet(0,{raket:1});G().levelIntro(4);await wait(50);
@@ -654,6 +654,13 @@ async function runAll(){
     await G().toolTap('hamer');await wait(100);const after=hn.textContent;
     G().S.over=true;G().show('menu');
     return {pass:during==='Tik op een vakje om het te wissen'&&cls&&after===base,detail:during+' | '+after};
+  });
+  await t('U51','UAT','Munten: 1 per 1000 punten; na verder spelen toont het eindscherm het totaal van het hele spel',async()=>{
+    setWallet(0,{hart:1});F.classicAt=0;close();G().startClassic();await wait(300);const S=G().S;
+    S.score=24860;S.shown=24860;gameOverBoard(S);G().endGame();await wait(1200);const first=(document.querySelector('#ovcard .coinline')||{}).textContent||'';
+    cardBtn('hartje').click();await wait(500);S.score=72040;S.shown=72040;gameOverBoard(S);G().endGame();await wait(1500);
+    const end=(document.querySelector('#ovcard .coinline')||{}).textContent||'';cardBtn('Menu').click();await wait(300);
+    return {pass:first.includes('+24 ')&&end.includes('+72 ')&&wallet().c===72,detail:first+' | '+end+' | portemonnee '+wallet().c};
   });
   await t('U50','UAT','GRID-4: hulpjes en uitlegtekst passen op het scherm, zonder scrollen',async()=>{
     const res=[];for(const n of [9,181]){close();await G().startLevel(n);await wait(500);close();await wait(200);
